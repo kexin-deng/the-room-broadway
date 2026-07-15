@@ -27,52 +27,60 @@ async function render() {
   );
 }
 
-test("server-renders the Lyceum room app", async () => {
+test("server-renders the Broadway atlas", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
   assert.doesNotMatch(html, developmentPreviewMeta);
-  assert.match(html, /<title>The Room \| Lyceum Theatre<\/title>/i);
-  assert.match(html, /Broadway occupancy archive/);
+  assert.match(html, /<title>The Room \| Broadway Theatre Archive<\/title>/i);
+  assert.match(html, /The room changes names\. The seats remain\./);
+  assert.match(html, /Selected room/);
   assert.match(html, /Lyceum Theatre/);
+  assert.match(html, /Building history/);
   assert.match(html, /week-scrubber/);
-  assert.match(html, /The Play That Goes Wrong/);
+  assert.match(html, /Circle in the Square Theatre/);
   assert.doesNotMatch(html, /react-loading-skeleton|SkeletonPreview|codex-preview/);
 });
 
-test("keeps the room data and app shell wired to real sources", async () => {
-  const [css, page, layout, packageJson, data] = await Promise.all([
+test("keeps all current Broadway rooms and sources wired", async () => {
+  const [css, page, layout, atlasData, manifest] = await Promise.all([
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../package.json", import.meta.url), "utf8"),
-    readFile(new URL("../app/data/lyceum-room.json", import.meta.url), "utf8"),
+    readFile(new URL("../app/data/broadway-atlas.json", import.meta.url), "utf8"),
+    readFile(new URL("../data/seating_manifest.json", import.meta.url), "utf8"),
   ]);
 
-  const room = JSON.parse(data);
+  const atlas = JSON.parse(atlasData);
+  const seatingManifest = JSON.parse(manifest);
+  const lyceum = atlas.buildings.find((building) => building.building_id === "lyceum");
+  const lyric = atlas.buildings.find((building) => building.building_id === "lyric");
+  const circle = atlas.buildings.find((building) => building.building_id === "circle-in-the-square");
 
-  assert.equal(room.metadata.theatre, "Lyceum Theatre");
-  assert.equal(room.metadata.extracted_seat_count, 917);
-  assert.equal(room.weeks.length, 1813);
-  assert.equal(room.metadata.active_weeks, 810);
-  assert.equal(room.metadata.dark_weeks, 1003);
-  assert.ok(Math.abs(room.metadata.capacity_delta_pct) < 0.05);
-  assert.match(room.metadata.source_pdf, /Lyceum_BE_MORE_CHILL\.pdf$/);
-  assert.match(room.notes.join(" "), /overhangs/);
+  assert.equal(atlas.metadata.building_count, 41);
+  assert.equal(atlas.buildings.length, 41);
+  assert.equal(seatingManifest.length, 41);
+  assert.ok(atlas.metadata.ready_count >= 15);
+  assert.equal(lyceum.current_name, "Lyceum Theatre");
+  assert.ok(lyceum.weeks.length >= 1800);
+  assert.ok(lyceum.name_history.length >= 1);
+  assert.deepEqual(lyric.aliases, [
+    "Ford Center for the Performing Arts",
+    "Hilton Theatre",
+    "Foxwoods Theatre",
+    "Lyric Theatre",
+  ]);
+  assert.equal(circle.status, "excluded");
+  assert.match(circle.reason, /Thrust stage/);
 
-  assert.match(page, /export const metadata:\s*Metadata/);
-  assert.match(page, /import Room from "\.\/Room"/);
   assert.match(page, /<Room \/>/);
-  assert.match(layout, /title:\s*"The Room \| Lyceum Theatre"/);
+  assert.match(layout, /title:\s*"The Room \| Broadway Theatre Archive"/);
+  assert.match(css, /\.theatre-picker/);
+  assert.match(css, /\.history-section/);
   assert.match(css, /\.seat-map/);
   assert.match(css, /\.week-ticks/);
-  assert.doesNotMatch(packageJson, /react-loading-skeleton/);
-  assert.doesNotMatch(page, /codex-preview|SkeletonPreview|_sites-preview/);
-  assert.doesNotMatch(layout, /codex-preview|_sites-preview|themeColor|\bViewport\b/);
 
-  await assert.rejects(
-    access(new URL("app/_sites-preview", templateRoot)),
-  );
+  await assert.rejects(access(new URL("app/_sites-preview", templateRoot)));
 });

@@ -1,7 +1,7 @@
 "use client";
 
-import { type CSSProperties, useEffect, useMemo, useState } from "react";
-import rawRoom from "./data/lyceum-room.json";
+import { type CSSProperties, useEffect, useState } from "react";
+import rawAtlas from "./data/broadway-atlas.json";
 
 type Seat = {
   section: string;
@@ -16,6 +16,7 @@ type Seat = {
 type Week = {
   week_ending: string;
   show: string | null;
+  theatre_name: string | null;
   gross: number | null;
   attendance: number | null;
   capacity_pct: number | null;
@@ -25,33 +26,73 @@ type Week = {
   previews: number | null;
 };
 
-type RoomPayload = {
-  metadata: {
-    theatre: string;
-    address: string;
-    source_pdf: string;
-    source_index: string;
-    grosses_source: string;
-    published_capacity: number;
-    extracted_seat_count: number;
-    capacity_delta_pct: number;
-    caveat: string;
-    date_start: string;
-    date_end: string;
-    active_weeks: number;
-    dark_weeks: number;
-    price_min: number;
-    price_max: number;
-    capacity_min: number;
-    capacity_max: number;
-    initial_index: number;
-  };
-  notes: string[];
-  seats: Seat[];
-  weeks: Week[];
+type HistoryEvent = {
+  name: string;
+  start: string;
+  end: string;
 };
 
-const room = rawRoom as RoomPayload;
+type ImageInfo = {
+  title: string;
+  url: string;
+  page_url: string;
+  year: number | null;
+  caption?: string;
+  license: string | null;
+};
+
+type Building = {
+  building_id: string;
+  current_name: string;
+  chart_name?: string;
+  status: "ready" | "review" | "excluded";
+  reason: string;
+  aliases: string[];
+  name_history?: HistoryEvent[];
+  address?: string;
+  source_pdf?: string;
+  source_index?: string;
+  published_capacity?: number | null;
+  extracted_seat_count?: number;
+  capacity_delta_pct?: number | null;
+  date_start?: string;
+  date_end?: string;
+  observed_start?: string | null;
+  observed_end?: string | null;
+  active_weeks?: number;
+  dark_weeks?: number;
+  price_min?: number;
+  price_max?: number;
+  initial_index?: number;
+  notes?: string[];
+  page?: { width: number; height: number };
+  seats: Seat[];
+  weeks: Week[];
+  history_images?: {
+    query: string;
+    current: ImageInfo | null;
+    historic: ImageInfo | null;
+  };
+}
+
+type AtlasPayload = {
+  metadata: {
+    date_start: string;
+    date_end: string;
+    week_count: number;
+    building_count: number;
+    ready_count: number;
+    price_min: number;
+    price_max: number;
+    caveat: string;
+    source_pdf_index: string;
+    grosses_source: string;
+  };
+  buildings: Building[];
+};
+
+const atlas = rawAtlas as AtlasPayload;
+const initialBuilding = atlas.buildings.find((building) => building.building_id === "lyceum") ?? atlas.buildings[0];
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -61,7 +102,10 @@ const currency = new Intl.NumberFormat("en-US", {
 
 const number = new Intl.NumberFormat("en-US");
 
-function formatDate(value: string) {
+function formatDate(value: string | null | undefined) {
+  if (!value || value === "Current chart") {
+    return value ?? "-";
+  }
   return new Date(`${value}T00:00:00`).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -69,7 +113,7 @@ function formatDate(value: string) {
   });
 }
 
-function pct(value: number | null) {
+function pct(value: number | null | undefined) {
   if (value == null) {
     return "dark";
   }
@@ -85,43 +129,62 @@ function colorFromPrice(price: number | null) {
     return "#6f7780";
   }
 
-  const min = room.metadata.price_min;
-  const max = room.metadata.price_max;
+  const min = atlas.metadata.price_min;
+  const max = atlas.metadata.price_max;
   const t = Math.max(0, Math.min(1, (price - min) / (max - min || 1)));
   const stops = [
     [78, 196, 165],
     [246, 202, 99],
     [236, 82, 106],
   ];
-
   const local = t < 0.55 ? t / 0.55 : (t - 0.55) / 0.45;
   const from = t < 0.55 ? stops[0] : stops[1];
   const to = t < 0.55 ? stops[1] : stops[2];
-  return `rgb(${mix(from[0], to[0], local)}, ${mix(from[1], to[1], local)}, ${mix(
-    from[2],
-    to[2],
-    local,
-  )})`;
+  return `rgb(${mix(from[0], to[0], local)}, ${mix(from[1], to[1], local)}, ${mix(from[2], to[2], local)})`;
 }
 
 function sectionClass(section: string) {
   return section.toLowerCase().replace(/\s+/g, "-");
 }
 
+function sectionLabel(section: string) {
+  if (section === "Left Boxes" || section === "Right Boxes") {
+    return "Boxes";
+  }
+  return section;
+}
+
+function imageCaption(image: ImageInfo, fallback: string) {
+  const licenseSuffix = image.license ? ` / ${image.license}` : "";
+  if (image.caption) {
+    return `${image.caption}${licenseSuffix}`;
+  }
+  if (image.year) {
+    return `${fallback}, ${image.year}${licenseSuffix}`;
+  }
+  return `${fallback}${licenseSuffix}`;
+}
+
 export default function Room() {
-  const [weekIndex, setWeekIndex] = useState(room.metadata.initial_index);
+  const [selectedId, setSelectedId] = useState(initialBuilding.building_id);
+  const [weekIndex, setWeekIndex] = useState(initialBuilding.initial_index ?? 0);
   const [playing, setPlaying] = useState(false);
   const [hoveredSeat, setHoveredSeat] = useState<Seat | null>(null);
 
-  const week = room.weeks[weekIndex];
+  const building = atlas.buildings.find((candidate) => candidate.building_id === selectedId) ?? initialBuilding;
+  const week = building.weeks[Math.min(weekIndex, building.weeks.length - 1)] ?? building.weeks[0];
   const isDark = week.capacity_pct == null;
   const renderedCapacity = week.capacity_pct == null ? 0 : Math.min(1, week.capacity_pct);
-  const litSeats = Math.round(renderedCapacity * room.seats.length);
+  const litSeats = Math.round(renderedCapacity * building.seats.length);
   const seatColor = colorFromPrice(week.avg_ticket_price);
+  const hasGeometry = building.seats.length > 0;
 
-  const bounds = useMemo(() => {
-    const xs = room.seats.map((seat) => seat.x);
-    const ys = room.seats.map((seat) => seat.y);
+  const bounds = (() => {
+    if (!hasGeometry) {
+      return { minX: 0, minY: 0, width: 1000, height: 620, stageY: 82, centerX: 500 };
+    }
+    const xs = building.seats.map((seat) => seat.x);
+    const ys = building.seats.map((seat) => seat.y);
     const minX = Math.min(...xs) - 48;
     const maxX = Math.max(...xs) + 48;
     const minY = Math.min(...ys) - 86;
@@ -132,94 +195,152 @@ export default function Room() {
       width: maxX - minX,
       height: maxY - minY,
       stageY: Math.min(...ys) - 58,
+      centerX: (minX + maxX) / 2,
     };
-  }, []);
+  })();
+
+  const sectionLabels = (() => {
+    if (!hasGeometry) {
+      return [];
+    }
+    const grouped = new Map<string, Seat[]>();
+    for (const seat of building.seats) {
+      const current = grouped.get(sectionLabel(seat.section)) ?? [];
+      current.push(seat);
+      grouped.set(sectionLabel(seat.section), current);
+    }
+    return [...grouped.entries()]
+      .filter(([section]) => section !== "Boxes")
+      .map(([section, seats]) => ({
+        section,
+        y: Math.min(...seats.map((seat) => seat.y)) - 14,
+      }));
+  })();
+
+  const historyEvents = (() => {
+    const events = [...(building.name_history ?? [])];
+    if (!events.some((event) => event.name === building.current_name)) {
+      events.push({ name: building.current_name, start: "Current chart", end: "" });
+    }
+    return events;
+  })();
 
   useEffect(() => {
     if (!playing) {
       return;
     }
     const timer = window.setInterval(() => {
-      setWeekIndex((current) => (current >= room.weeks.length - 1 ? 0 : current + 1));
+      setWeekIndex((current) => (current >= building.weeks.length - 1 ? 0 : current + 1));
     }, 125);
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, [building.weeks.length, playing, selectedId]);
 
   return (
-    <main className="room-shell">
-      <section className="room-header" aria-labelledby="room-title">
+    <main className="atlas-shell">
+      <header className="atlas-header">
+        <div className="brand-block">
+          <p className="eyebrow">The Room / Broadway theatre archive</p>
+          <h1>The room changes names. The seats remain.</h1>
+          <p className="intro-copy">
+            Explore {atlas.metadata.building_count} current Broadway houses through their published seating geometry and a continuous weekly archive ending at the 2020 shutdown.
+          </p>
+        </div>
+        <div className="theatre-picker">
+          <label htmlFor="theatre-picker">Selected room</label>
+          <select
+            id="theatre-picker"
+            value={selectedId}
+            onChange={(event) => {
+              const nextBuilding = atlas.buildings.find((candidate) => candidate.building_id === event.target.value);
+              setPlaying(false);
+              setWeekIndex(nextBuilding?.initial_index ?? 0);
+              setHoveredSeat(null);
+              setSelectedId(event.target.value);
+            }}
+          >
+            {atlas.buildings.map((candidate) => (
+              <option key={candidate.building_id} value={candidate.building_id}>
+                {candidate.current_name}{candidate.status === "excluded" ? " - exception" : candidate.status === "review" ? " - review" : ""}
+              </option>
+            ))}
+          </select>
+          <span className="picker-meta">
+            {atlas.metadata.ready_count} rooms verified to within 5% of the supplied capacity reference
+          </span>
+        </div>
+      </header>
+
+      <section className="room-heading" aria-labelledby="room-title">
         <div>
-          <p className="eyebrow">Broadway occupancy archive</p>
-          <h1 id="room-title">{room.metadata.theatre}</h1>
-          <p className="subhead">
-            {room.metadata.address}. {room.metadata.extracted_seat_count} extracted seats,
-            animated against weekly grosses from {formatDate(room.metadata.date_start)} to{" "}
-            {formatDate(room.metadata.date_end)}.
+          <p className="eyebrow">Selected building</p>
+          <h2 id="room-title">{building.current_name}</h2>
+          <p className="room-subhead">
+            {building.address || "New York, NY"}. {building.extracted_seat_count ? `${number.format(building.extracted_seat_count)} extracted seats` : "No proscenium seat geometry"}, with {number.format(building.active_weeks ?? 0)} active weeks and {number.format(building.dark_weeks ?? 0)} dark weeks in the archive.
           </p>
         </div>
         <div className="week-readout" aria-live="polite">
           <span className="readout-label">{formatDate(week.week_ending)}</span>
           <strong>{week.show ?? "dark"}</strong>
           <span>
-            {pct(week.capacity_pct)}
-            {week.avg_ticket_price != null ? ` / ${currency.format(week.avg_ticket_price)} avg` : ""}
+            {pct(week.capacity_pct)}{week.avg_ticket_price != null ? ` / ${currency.format(week.avg_ticket_price)} avg` : ""}
           </span>
         </div>
       </section>
 
-      <section className="room-stage" aria-label="Lyceum Theatre seat map">
-        <svg
-          className={isDark ? "seat-map is-dark" : "seat-map"}
-          viewBox={`${bounds.minX} ${bounds.minY} ${bounds.width} ${bounds.height}`}
-          role="img"
-          aria-label={`Lyceum Theatre seats for week ending ${formatDate(week.week_ending)}`}
-        >
-          <defs>
-            <radialGradient id="seatGlow">
-              <stop offset="0%" stopColor="rgba(255,255,255,0.86)" />
-              <stop offset="48%" stopColor="rgba(255,255,255,0.24)" />
-              <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-            </radialGradient>
-          </defs>
-          <path
-            className="stage-shape"
-            d={`M ${bounds.minX + 226} ${bounds.stageY} Q ${bounds.minX + bounds.width / 2} ${
-              bounds.stageY - 38
-            } ${bounds.minX + bounds.width - 226} ${bounds.stageY} L ${
-              bounds.minX + bounds.width - 252
-            } ${bounds.stageY + 30} L ${bounds.minX + 252} ${bounds.stageY + 30} Z`}
-          />
-          <text className="stage-label" x={bounds.minX + bounds.width / 2} y={bounds.stageY + 20}>
-            STAGE
-          </text>
-          <g className="section-labels" aria-hidden="true">
-            <text x="438" y="626">
-              MEZZANINE
-            </text>
-            <text x="438" y="797">
-              BALCONY
-            </text>
-          </g>
-          <g className="seats">
-            {room.seats.map((seat) => {
-              const lit = seat.rank < litSeats;
-              return (
-                <circle
-                  key={`${seat.section}-${seat.row}-${seat.seat}-${seat.x}-${seat.y}`}
-                  className={`seat ${sectionClass(seat.section)}${lit ? " is-lit" : ""}`}
-                  cx={seat.x}
-                  cy={seat.y}
-                  r={lit ? 3.95 : 3.35}
-                  style={{ "--seat-fill": lit ? seatColor : undefined } as CSSProperties}
-                  onMouseEnter={() => setHoveredSeat(seat)}
-                  onMouseLeave={() => setHoveredSeat(null)}
-                >
-                  <title>{`${seat.section}, row ${seat.row}, seat ${seat.seat}`}</title>
-                </circle>
-              );
-            })}
-          </g>
-        </svg>
+      <section className="room-stage" aria-label={`${building.current_name} seat map`}>
+        {hasGeometry ? (
+          <svg
+            className={isDark ? "seat-map is-dark" : "seat-map"}
+            viewBox={`${bounds.minX} ${bounds.minY} ${bounds.width} ${bounds.height}`}
+            role="img"
+            aria-label={`${building.current_name} seats for week ending ${formatDate(week.week_ending)}`}
+          >
+            <title>{`${building.current_name} seat map`}</title>
+            <desc>{`${number.format(building.seats.length)} seats, with ${number.format(litSeats)} lit for ${week.show ?? "a dark week"}.`}</desc>
+            <path
+              className="stage-shape"
+              d={`M ${bounds.minX + bounds.width * 0.2} ${bounds.stageY} Q ${bounds.centerX} ${bounds.stageY - 38} ${bounds.minX + bounds.width * 0.8} ${bounds.stageY} L ${bounds.minX + bounds.width * 0.76} ${bounds.stageY + 30} L ${bounds.minX + bounds.width * 0.24} ${bounds.stageY + 30} Z`}
+            />
+            <text className="stage-label" x={bounds.centerX} y={bounds.stageY + 20}>STAGE</text>
+            <g className="section-labels" aria-hidden="true">
+              {sectionLabels.map((item) => (
+                <text key={item.section} x={bounds.centerX} y={item.y}>{item.section.toUpperCase()}</text>
+              ))}
+            </g>
+            <g className="seats">
+              {building.seats.map((seat) => {
+                const lit = seat.rank < litSeats;
+                return (
+                  <circle
+                    key={`${seat.section}-${seat.row}-${seat.seat}-${seat.x}-${seat.y}`}
+                    className={`seat ${sectionClass(seat.section)}${lit ? " is-lit" : ""}`}
+                    cx={seat.x}
+                    cy={seat.y}
+                    r={lit ? 3.95 : 3.35}
+                    style={{ "--seat-fill": lit ? seatColor : undefined } as CSSProperties}
+                    onMouseEnter={() => setHoveredSeat(seat)}
+                    onMouseLeave={() => setHoveredSeat(null)}
+                  >
+                    <title>{`${seat.section}, row ${seat.row}, seat ${seat.seat}`}</title>
+                  </circle>
+                );
+              })}
+            </g>
+          </svg>
+        ) : (
+          <div className="geometry-exception">
+            <span className="exception-kicker">Geometry exception</span>
+            <h3>{building.current_name}</h3>
+            <p>{building.reason}</p>
+            <p>The historical weekly room record is still available below.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="room-status" aria-label="Map status">
+        <span className={`status-chip ${building.status}`}>{building.status === "ready" ? "geometry verified" : building.status === "review" ? "geometry needs review" : "proscenium exception"}</span>
+        <span>{building.reason}</span>
+        {building.notes?.map((note) => <span key={note}>{note}</span>)}
       </section>
 
       <section className="control-deck" aria-label="Timeline controls">
@@ -227,24 +348,10 @@ export default function Room() {
           <button type="button" className="play-button" onClick={() => setPlaying((value) => !value)}>
             {playing ? "Pause" : "Play"}
           </button>
-          <div className="metric">
-            <span>Capacity</span>
-            <strong>{pct(week.capacity_pct)}</strong>
-          </div>
-          <div className="metric">
-            <span>Lit seats</span>
-            <strong>{number.format(litSeats)}</strong>
-          </div>
-          <div className="metric">
-            <span>Attendance</span>
-            <strong>{week.attendance == null ? "dark" : number.format(week.attendance)}</strong>
-          </div>
-          <div className="metric">
-            <span>Price scale</span>
-            <strong>
-              {currency.format(room.metadata.price_min)}-{currency.format(room.metadata.price_max)}
-            </strong>
-          </div>
+          <div className="metric"><span>Capacity</span><strong>{pct(week.capacity_pct)}</strong></div>
+          <div className="metric"><span>Lit seats</span><strong>{number.format(litSeats)}</strong></div>
+          <div className="metric"><span>Attendance</span><strong>{week.attendance == null ? "dark" : number.format(week.attendance)}</strong></div>
+          <div className="metric"><span>Average ticket</span><strong>{week.avg_ticket_price == null ? "dark" : currency.format(week.avg_ticket_price)}</strong></div>
         </div>
 
         <label className="scrubber-label" htmlFor="week-scrubber">
@@ -257,26 +364,69 @@ export default function Room() {
             id="week-scrubber"
             type="range"
             min="0"
-            max={room.weeks.length - 1}
+            max={building.weeks.length - 1}
             value={weekIndex}
             onChange={(event) => setWeekIndex(Number(event.target.value))}
             aria-describedby="week-context"
           />
         </div>
         <div className="range-labels" id="week-context">
-          <span>{formatDate(room.metadata.date_start)}</span>
-          <span>{room.metadata.active_weeks} active weeks</span>
-          <span>{formatDate(room.metadata.date_end)}</span>
+          <span>{formatDate(atlas.metadata.date_start)}</span>
+          <span>{building.active_weeks ? `${number.format(building.active_weeks)} active weeks` : "no weekly rows"}</span>
+          <span>{formatDate(atlas.metadata.date_end)}</span>
         </div>
       </section>
 
-      <footer className="room-footnote">
-        <span>{room.metadata.caveat}</span>
-        <span>{room.notes.join(". ")}.</span>
-        <span>
-          {hoveredSeat
-            ? `${hoveredSeat.section}, row ${hoveredSeat.row}, seat ${hoveredSeat.seat}`
-            : "Hover any seat for its section, row, and seat number."}
+      <section className="history-section" aria-labelledby="history-title">
+        <div className="history-heading">
+          <div>
+            <p className="eyebrow">A room with a past</p>
+            <h2 id="history-title">Building history</h2>
+          </div>
+          <p className="history-summary">
+            The archive follows this room through its recorded Broadway name chain. The seat chart is current; the weekly names are historical.
+          </p>
+        </div>
+        <div className="history-layout">
+          <div className="history-timeline">
+            {historyEvents.map((event, index) => (
+              <div className="history-event" key={`${event.name}-${event.start}`}>
+                <span className="event-marker">{String(index + 1).padStart(2, "0")}</span>
+                <div>
+                  <strong>{event.name}</strong>
+                  <span>{event.start === "Current chart" ? "Current chart" : `${formatDate(event.start)} - ${formatDate(event.end)}`}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="photo-strip">
+            {building.history_images?.historic ? (
+              <a className="history-photo" href={building.history_images.historic.page_url} target="_blank" rel="noreferrer">
+                <img src={building.history_images.historic.url} alt={`${building.current_name} historical view`} loading="lazy" />
+                <span>{imageCaption(building.history_images.historic, "Archive image")}</span>
+              </a>
+            ) : (
+              <div className="history-photo photo-placeholder">
+                <span className="photo-year">THEN</span>
+                <span>No earlier dated Commons image was indexed for this house.</span>
+              </div>
+            )}
+            {building.history_images?.current ? (
+              <a className="history-photo" href={building.history_images.current.page_url} target="_blank" rel="noreferrer">
+                <img src={building.history_images.current.url} alt={`${building.current_name} current view`} loading="lazy" />
+                <span>{imageCaption(building.history_images.current, "Current view")}</span>
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <footer className="atlas-footer">
+        <span>{atlas.metadata.caveat}</span>
+        <span>{hoveredSeat ? `${hoveredSeat.section}, row ${hoveredSeat.row}, seat ${hoveredSeat.seat}` : "Hover a seat for its section, row, and number."}</span>
+        <span className="source-links">
+          <a href={atlas.metadata.source_pdf_index} target="_blank" rel="noreferrer">Seating charts</a>
+          <a href={atlas.metadata.grosses_source} target="_blank" rel="noreferrer">Weekly grosses</a>
         </span>
       </footer>
     </main>

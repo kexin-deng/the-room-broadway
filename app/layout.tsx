@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "The Room | Lyceum Theatre",
+  title: "The Room | Broadway Theatre Archive",
   description:
-    "A real-seat Broadway theatre occupancy visualization built from the Lyceum seating chart and weekly grosses.",
+    "A real-seat Broadway theatre occupancy visualization built from published seating charts, historical names, and weekly grosses.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
