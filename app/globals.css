@@ -2142,9 +2142,9 @@ input[type="range"]::-moz-range-thumb {
 
 .broadway-map-overlay .broadway-map-panel {
   position: relative;
-  width: min(980px, calc(100vw - 24px), calc((100svh - 24px) * 1.259259));
+  width: min(980px, calc(100vw - 24px), calc((100svh - 24px) * var(--map-width-factor)));
   height: auto;
-  aspect-ratio: 680 / 540;
+  aspect-ratio: var(--map-aspect);
   display: block;
   padding: 0;
   overflow: hidden;
@@ -2193,6 +2193,37 @@ input[type="range"]::-moz-range-thumb {
   border-color: rgba(42, 33, 27, 0.45);
   background: rgba(247, 239, 223, 0.82);
   color: #2a211b;
+}
+
+.broadway-map-overlay .map-view-toggle {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid rgba(42, 33, 27, 0.45);
+  border-radius: 2px;
+  background: rgba(247, 239, 223, 0.88);
+  color: #2a211b;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.broadway-map-overlay .map-view-toggle:hover,
+.broadway-map-overlay .map-view-toggle:focus-visible {
+  background: #f7efdf;
+  border-color: #2a211b;
+}
+
+.broadway-map-overlay .map-view-toggle-icon {
+  font-size: 1.1rem;
+  line-height: 1;
 }
 
 .broadway-map-overlay .map-building-node,

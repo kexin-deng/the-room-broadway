@@ -99,10 +99,34 @@ type ShowSong = {
 };
 
 type ViewName = "street" | "room" | "show" | "history";
+type MapViewName = "illustrated" | "district";
 
 const atlas = rawAtlas as AtlasPayload;
 const soundtrack = showSongs as Record<string, ShowSong>;
 const initialBuilding = atlas.buildings.find((building) => building.building_id === "lyceum") ?? atlas.buildings[0];
+
+const mapArtworks: Record<MapViewName, {
+  nextLabel: string;
+  src: string;
+  alt: string;
+  aspect: string;
+  widthFactor: number;
+}> = {
+  illustrated: {
+    nextLabel: "District map",
+    src: "/broadway-district-map-illustrated.png",
+    alt: "Illustrated map of the Broadway theatre district in New York",
+    aspect: "2053 / 3000",
+    widthFactor: 2053 / 3000,
+  },
+  district: {
+    nextLabel: "Illustrated map",
+    src: "/broadway-district-map.png",
+    alt: "Block map of Broadway theatres between 41st and 56th Streets",
+    aspect: "3 / 4",
+    widthFactor: 0.75,
+  },
+};
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -260,9 +284,11 @@ export default function Room() {
   const [hoveredSeat, setHoveredSeat] = useState<Seat | null>(null);
   const [activeView, setActiveView] = useState<ViewName>("street");
   const [mapOpen, setMapOpen] = useState(false);
+  const [mapView, setMapView] = useState<MapViewName>("illustrated");
   const [heatmapOpen, setHeatmapOpen] = useState(false);
 
   const building = atlas.buildings.find((candidate) => candidate.building_id === selectedId) ?? initialBuilding;
+  const mapArtwork = mapArtworks[mapView];
   const selectedPosition = Math.max(0, atlas.buildings.findIndex((candidate) => candidate.building_id === selectedId));
   const week = building.weeks[Math.min(weekIndex, building.weeks.length - 1)] ?? building.weeks[0];
   const song = week.show ? soundtrack[week.show] : null;
@@ -444,9 +470,22 @@ export default function Room() {
 
       {mapOpen ? (
         <section className="broadway-map-overlay" id="broadway-map" role="dialog" aria-modal="true" aria-labelledby="broadway-map-title">
-          <div className="broadway-map-panel">
+          <div
+            className={`broadway-map-panel map-view-${mapView}`}
+            style={{ "--map-aspect": mapArtwork.aspect, "--map-width-factor": mapArtwork.widthFactor } as CSSProperties}
+          >
             <h2 id="broadway-map-title" className="sr-only">Choose a theatre</h2>
-            <img className="broadway-map-image" src="/broadway-theatre-map.png" alt="Illustrated map of Broadway theatres in New York" />
+            <img className="broadway-map-image" src={mapArtwork.src} alt={mapArtwork.alt} />
+            <button
+              type="button"
+              className="map-view-toggle"
+              onClick={() => setMapView((current) => current === "illustrated" ? "district" : "illustrated")}
+              aria-label={`Switch to ${mapArtwork.nextLabel}`}
+              title={`Switch to ${mapArtwork.nextLabel}`}
+            >
+              <span className="map-view-toggle-icon" aria-hidden="true">↔</span>
+              <span>{mapArtwork.nextLabel}</span>
+            </button>
             <button type="button" className="map-close" onClick={() => setMapOpen(false)} aria-label="Close Broadway map" title="Close Broadway map">×</button>
             <div className="broadway-map-canvas" aria-label="Clickable map of the 41 Broadway theatres">
               {atlas.buildings.map((candidate) => {

@@ -106,7 +106,9 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(room, /youtube-nocookie\.com\/embed/);
   assert.match(room, /seat lighting timeline/);
   assert.match(room, /Choose a theatre/);
-  assert.match(room, /broadway-theatre-map\.png/);
+  assert.match(room, /broadway-district-map-illustrated\.png/);
+  assert.match(room, /broadway-district-map\.png/);
+  assert.match(room, /map-view-toggle/);
   assert.match(room, /mapSlots/);
   assert.match(room, /Attendance heatmap/);
   assert.match(room, /Productions/);
