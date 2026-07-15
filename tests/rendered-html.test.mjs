@@ -134,7 +134,7 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(room, /ibdb-theatre-media/);
   assert.match(room, /ibdb-production-media/);
   assert.match(room, /Production image: IBDB record/);
-  assert.match(room, /Image source: IBDB theatre archive/);
+  assert.doesNotMatch(room, /House image: IBDB theatre archive/);
 
   await assert.rejects(access(new URL("app/_sites-preview", templateRoot)));
 });

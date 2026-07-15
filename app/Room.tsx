@@ -3,7 +3,7 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import rawAtlas from "./data/broadway-atlas.json";
 import { ibdbProductionMedia } from "./data/ibdb-production-media";
-import { ibdbTheatreImageUrl, ibdbTheatreMedia } from "./data/ibdb-theatre-media";
+import { ibdbTheatreMedia } from "./data/ibdb-theatre-media";
 import rawProductions from "./data/broadway-productions.json";
 import rawWeeklyOverrides from "./data/broadway-weekly-overrides.json";
 import showSongs from "./data/show-songs.json";
@@ -342,12 +342,10 @@ function latestShowFor(building: Building) {
 
 function ProductionDetail({
   production,
-  color,
   onClose,
   onViewArchive,
 }: {
   production: ProductionRecord;
-  color: string;
   onClose: () => void;
   onViewArchive: () => void;
 }) {
@@ -365,41 +363,15 @@ function ProductionDetail({
         <button type="button" className="production-detail-close" onClick={onClose} aria-label="Close production detail" title="Close production detail">×</button>
       </div>
       {productionMedia ? (
-        <div className="production-media">
-          <a className="production-art production-art-photo production-art-production" href={productionMedia.productionUrl} target="_blank" rel="noreferrer" title={`Open ${production.title} in IBDB`}>
-            <img
-              src={productionMedia.imageUrl}
-              alt={productionMedia.alt}
-              onError={(event) => event.currentTarget.closest(".production-art")?.classList.add("is-fallback")}
-            />
-            <span>Production image: IBDB record <i aria-hidden="true">↗</i></span>
-          </a>
-          {theatreMedia ? (
-            <a className="production-art production-art-photo production-art-theatre" href={theatreMedia.theatreUrl} target="_blank" rel="noreferrer" title={`Open ${theatreMedia.theatreName} in IBDB`}>
-              <img
-                src={ibdbTheatreImageUrl(theatreMedia)}
-                alt={`${theatreMedia.theatreName} from the IBDB theatre archive`}
-                onError={(event) => event.currentTarget.closest(".production-art")?.classList.add("is-fallback")}
-              />
-              <span>House image: IBDB theatre archive <i aria-hidden="true">↗</i></span>
-            </a>
-          ) : null}
-        </div>
-      ) : theatreMedia ? (
-        <a className="production-art production-art-photo" href={theatreMedia.theatreUrl} target="_blank" rel="noreferrer" title={`Open ${theatreMedia.theatreName} in IBDB`}>
+        <a className="production-art-photo production-art-production" href={productionMedia.productionUrl} target="_blank" rel="noreferrer" title={`Open ${production.title} in IBDB`}>
           <img
-            src={ibdbTheatreImageUrl(theatreMedia)}
-            alt={`${theatreMedia.theatreName} from the IBDB theatre archive`}
-            onError={(event) => event.currentTarget.closest(".production-art")?.classList.add("is-fallback")}
+            src={productionMedia.imageUrl}
+            alt={productionMedia.alt}
+            onError={(event) => event.currentTarget.parentElement?.classList.add("is-unavailable")}
           />
-          <span>Image source: IBDB theatre archive <i aria-hidden="true">↗</i></span>
+          <span>Production image: IBDB record <i aria-hidden="true">↗</i></span>
         </a>
-      ) : (
-        <div className="production-art" style={{ "--production-color": color } as CSSProperties} aria-hidden="true">
-          <strong>{production.title.slice(0, 1)}</strong>
-          <span>Broadway archive</span>
-        </div>
-      )}
+      ) : null}
       <div className="production-detail-title">
         <h3>{production.title}</h3>
         <p>{production.theatre_name} / {formatDate(production.stats.first_week)} - {formatDate(production.stats.last_week)}</p>
@@ -797,7 +769,6 @@ export default function Room() {
             {selectedProduction ? (
               <ProductionDetail
                 production={selectedProduction}
-                color={playColors.get(selectedProduction.title) ?? playPalette[0]}
                 onClose={() => setSelectedProductionId(null)}
                 onViewArchive={() => {
                   setWeekIndex(selectedProduction.week_indices[0] ?? 0);
