@@ -2326,6 +2326,784 @@ input[type="range"]::-moz-range-thumb {
   }
 }
 
+/* Directory-first landing view */
+.atlas-shell {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 10px;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(82, 88, 91, 0.12), transparent 34%),
+    #0d0f0f;
+}
+
+.atlas-header {
+  min-height: 188px;
+  align-items: end;
+  padding: 22px 36px 20px;
+  border: 1px solid rgba(246, 239, 226, 0.13);
+  background: linear-gradient(180deg, rgba(30, 32, 32, 0.4), rgba(10, 11, 11, 0.55));
+}
+
+.brand-block {
+  max-width: 780px;
+}
+
+.brand-topline {
+  margin-bottom: 19px;
+}
+
+.brand-block h1 {
+  max-width: 720px;
+  margin-bottom: 15px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3rem, 5.1vw, 4.8rem);
+  line-height: 0.98;
+  letter-spacing: 0;
+}
+
+.intro-copy {
+  max-width: 570px;
+  font-size: 0.86rem;
+}
+
+.theatre-picker {
+  width: 170px;
+  align-self: start;
+  padding-top: 3px;
+}
+
+.current-house {
+  min-height: auto;
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--brass);
+  background: transparent;
+}
+
+.current-house span {
+  font-size: 0.69rem;
+}
+
+.current-house strong {
+  margin-top: 7px;
+  font-size: 0.84rem;
+}
+
+.current-house small,
+.picker-meta {
+  display: none;
+}
+
+.journey-nav {
+  min-height: 48px;
+  padding: 0 36px;
+  gap: 29px;
+  border-inline: 1px solid rgba(246, 239, 226, 0.13);
+  border-bottom: 1px solid rgba(246, 239, 226, 0.13);
+  background: rgba(15, 16, 16, 0.84);
+}
+
+.journey-step {
+  height: 48px;
+  padding-block: 15px 13px;
+  font-size: 0.68rem;
+}
+
+.view-window {
+  border-inline: 1px solid rgba(246, 239, 226, 0.13);
+}
+
+.street-section.view-panel.is-visible {
+  height: 100%;
+  min-height: 0;
+  padding: 18px 36px 8px;
+  gap: 0;
+}
+
+.directory-layout {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(330px, 0.42fr);
+  gap: 10px;
+  overflow: hidden;
+}
+
+.directory-layout.drawer-closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.directory-main {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 13px;
+  overflow: hidden;
+}
+
+.directory-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 7px 0 0;
+}
+
+.directory-heading h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.2rem;
+}
+
+.directory-summary {
+  max-width: 360px;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.directory-toolbar {
+  min-height: 39px;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.directory-select select,
+.drawer-reopen {
+  height: 39px;
+  min-width: 142px;
+  padding: 0 28px 0 12px;
+  border: 1px solid rgba(246, 239, 226, 0.16);
+  background: rgba(13, 14, 14, 0.76);
+  color: var(--foreground);
+  font-size: 0.72rem;
+}
+
+.directory-select select:hover,
+.drawer-reopen:hover {
+  border-color: rgba(217, 164, 65, 0.7);
+}
+
+.directory-toolbar-spacer {
+  flex: 1;
+}
+
+.drawer-reopen {
+  min-width: auto;
+  padding-inline: 12px;
+  color: var(--brass);
+}
+
+.directory-mode {
+  display: inline-flex;
+  border: 1px solid rgba(246, 239, 226, 0.16);
+}
+
+.directory-mode button {
+  width: 39px;
+  border: 0;
+  border-right: 1px solid rgba(246, 239, 226, 0.12);
+  background: rgba(13, 14, 14, 0.76);
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.directory-mode button:last-child {
+  border-right: 0;
+}
+
+.directory-mode button.is-active,
+.directory-mode button:hover {
+  background: rgba(217, 164, 65, 0.13);
+  color: var(--brass);
+}
+
+.directory-grid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(170px, 1fr);
+  gap: 10px;
+  overflow: auto;
+  padding: 1px 2px 4px 0;
+  scrollbar-color: #4a423a transparent;
+}
+
+.house-card {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  border: 1px solid rgba(246, 239, 226, 0.16);
+  background: #161817;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.house-card:hover,
+.house-card.is-selected {
+  border-color: rgba(217, 164, 65, 0.86);
+  transform: translateY(-2px);
+}
+
+.house-card-open {
+  width: 100%;
+  height: 100%;
+  min-height: 170px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+}
+
+.house-card-image {
+  position: relative;
+  height: 100%;
+  min-height: 170px;
+  overflow: hidden;
+  background: #191b1b;
+}
+
+.house-card-image img,
+.house-drawer-image img,
+.drawer-photo-grid img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  filter: brightness(0.7) saturate(0.72) contrast(1.08);
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+.house-card:hover .house-card-image img {
+  transform: scale(1.035);
+  filter: brightness(0.84) saturate(0.82) contrast(1.05);
+}
+
+.house-card-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.04) 24%, rgba(7, 8, 8, 0.83) 100%);
+}
+
+.house-card-placeholder,
+.house-drawer-image .house-card-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2d3938, #111414 65%);
+}
+
+.house-card-placeholder span {
+  color: rgba(246, 239, 226, 0.22);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 5rem;
+}
+
+.house-card-status,
+.house-card-star,
+.house-card-copy {
+  position: absolute;
+  z-index: 1;
+}
+
+.house-card-status {
+  top: 10px;
+  left: 10px;
+  padding: 3px 6px;
+  border: 1px solid rgba(106, 215, 100, 0.55);
+  color: #88d77d;
+  background: rgba(9, 20, 10, 0.74);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+}
+
+.house-card-status.is-dark {
+  border-color: rgba(246, 239, 226, 0.23);
+  color: var(--muted);
+}
+
+.house-card-star {
+  top: 7px;
+  right: 10px;
+  color: var(--foreground);
+  font-size: 1.15rem;
+}
+
+.house-card-star.is-saved {
+  color: var(--brass);
+}
+
+.house-card-copy {
+  right: 10px;
+  bottom: 9px;
+  left: 10px;
+  display: grid;
+  gap: 3px;
+}
+
+.house-card-copy small,
+.house-card-copy em {
+  overflow: hidden;
+  color: rgba(246, 239, 226, 0.72);
+  font-size: 0.58rem;
+  font-style: normal;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.house-card-copy strong {
+  overflow: hidden;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.02rem;
+  font-weight: 400;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.house-card-copy em {
+  color: var(--brass);
+  font-size: 0.55rem;
+  letter-spacing: 0.04em;
+}
+
+.directory-grid.is-list {
+  grid-template-columns: 1fr;
+  grid-auto-rows: 104px;
+}
+
+.directory-grid.is-list .house-card-image,
+.directory-grid.is-list .house-card-open {
+  min-height: 104px;
+}
+
+.directory-grid.is-list .house-card-copy {
+  right: 20px;
+  bottom: 16px;
+  left: 150px;
+}
+
+.directory-grid.is-list .house-card-image img {
+  width: 138px;
+  object-position: center;
+}
+
+.directory-footer-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(246, 239, 226, 0.1);
+  color: var(--muted);
+  font-size: 0.64rem;
+}
+
+.house-drawer {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid rgba(246, 239, 226, 0.15);
+  background: linear-gradient(180deg, #1b1e1e, #121515 54%);
+}
+
+.house-drawer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 18px 11px;
+}
+
+.house-drawer-heading h2 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.house-drawer-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.house-drawer-close:hover {
+  color: var(--brass);
+}
+
+.house-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0 13px;
+  border-bottom: 1px solid rgba(246, 239, 226, 0.12);
+}
+
+.house-tabs button {
+  position: relative;
+  min-height: 40px;
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+}
+
+.house-tabs button:hover,
+.house-tabs button.is-active {
+  color: var(--foreground);
+}
+
+.house-tabs button.is-active::after {
+  position: absolute;
+  right: 7px;
+  bottom: -1px;
+  left: 7px;
+  height: 2px;
+  content: "";
+  background: var(--brass);
+}
+
+.house-drawer-scroll {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-color: #4a423a transparent;
+}
+
+.house-drawer-image {
+  height: 190px;
+  overflow: hidden;
+  background: #141616;
+}
+
+.house-drawer-image img {
+  filter: brightness(0.88) saturate(0.78) contrast(1.04);
+}
+
+.house-drawer-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+
+.drawer-address {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 0.73rem;
+}
+
+.drawer-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.drawer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.drawer-actions .primary-link,
+.drawer-actions .secondary-link,
+.drawer-tab-content > .secondary-link,
+.drawer-tab-content > .primary-link {
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 9px;
+  font-size: 0.64rem;
+  text-align: center;
+}
+
+.drawer-section {
+  display: grid;
+  gap: 9px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(246, 239, 226, 0.1);
+}
+
+.drawer-section-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.64rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.drawer-facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 9px 12px;
+  font-size: 0.73rem;
+}
+
+.drawer-facts span {
+  color: var(--muted);
+}
+
+.drawer-facts strong {
+  max-width: 180px;
+  overflow: hidden;
+  font-weight: 400;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawer-show-row {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+
+.drawer-show-mark {
+  width: 46px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(217, 164, 65, 0.32);
+  background: linear-gradient(135deg, #4c2e20, #171311);
+  color: var(--brass);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.75rem;
+}
+
+.drawer-show-row span:last-child {
+  display: grid;
+  gap: 4px;
+}
+
+.drawer-show-row strong {
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.drawer-show-row small {
+  color: var(--muted);
+  font-size: 0.63rem;
+}
+
+.save-house {
+  min-height: 39px;
+  border: 1px solid rgba(217, 164, 65, 0.68);
+  background: transparent;
+  color: var(--brass);
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.save-house:hover,
+.save-house.is-saved {
+  background: rgba(217, 164, 65, 0.12);
+}
+
+.save-house span {
+  margin-right: 8px;
+  font-size: 1rem;
+}
+
+.drawer-tab-content {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 18px;
+}
+
+.drawer-photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.drawer-photo-grid a {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.64rem;
+  text-decoration: none;
+}
+
+.drawer-photo-grid img {
+  height: 130px;
+}
+
+.drawer-history-list {
+  display: grid;
+  gap: 0;
+}
+
+.drawer-history-list > div {
+  display: grid;
+  grid-template-columns: 25px minmax(0, 1fr);
+  gap: 2px 8px;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(246, 239, 226, 0.1);
+}
+
+.drawer-history-list span {
+  grid-row: span 2;
+  color: var(--brass);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.64rem;
+}
+
+.drawer-history-list strong {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.drawer-history-list small {
+  color: var(--muted);
+  font-size: 0.62rem;
+}
+
+.seat-fact-large {
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid rgba(246, 239, 226, 0.12);
+  background: rgba(246, 239, 226, 0.035);
+}
+
+.seat-fact-large strong {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.6rem;
+  font-weight: 400;
+}
+
+.seat-fact-large span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 1100px) {
+  .directory-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.46fr);
+  }
+
+  .directory-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .atlas-shell {
+    padding: 6px;
+  }
+
+  .atlas-header {
+    min-height: 151px;
+    padding: 15px 16px 14px;
+  }
+
+  .brand-topline {
+    margin-bottom: 13px;
+  }
+
+  .brand-block h1 {
+    max-width: 430px;
+    font-size: 2.2rem;
+  }
+
+  .intro-copy {
+    display: none;
+  }
+
+  .theatre-picker {
+    width: 110px;
+  }
+
+  .current-house {
+    padding-left: 9px;
+  }
+
+  .current-house strong {
+    font-size: 0.67rem;
+  }
+
+  .journey-nav {
+    gap: 8px;
+    padding: 0 11px;
+    overflow-x: auto;
+  }
+
+  .journey-step {
+    font-size: 0.58rem;
+  }
+
+  .street-section.view-panel.is-visible {
+    padding: 10px 11px 5px;
+  }
+
+  .directory-layout {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+
+  .directory-main {
+    min-height: 520px;
+  }
+
+  .directory-heading {
+    align-items: start;
+    display: grid;
+    gap: 5px;
+  }
+
+  .directory-heading h2 {
+    font-size: 1.7rem;
+  }
+
+  .directory-summary {
+    max-width: 420px;
+    text-align: left;
+  }
+
+  .directory-toolbar {
+    overflow-x: auto;
+  }
+
+  .directory-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 155px;
+  }
+
+  .house-card-open,
+  .house-card-image {
+    min-height: 155px;
+  }
+
+  .house-card-copy strong {
+    font-size: 0.82rem;
+  }
+
+  .house-drawer {
+    min-height: 520px;
+  }
+
+  .house-drawer-image {
+    height: 190px;
+  }
+
+  .directory-footer-note {
+    margin-bottom: 4px;
+  }
+}
+
 /* Preserve each supplied portrait map at its native ratio. */
 .sr-only {
   position: absolute;

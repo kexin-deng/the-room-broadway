@@ -141,6 +141,8 @@ type WeeklyOverridePayload = Record<string, { aliases: string[]; weeks: Week[] }
 
 type ViewName = "street" | "room" | "show" | "history";
 type MapViewName = "illustrated" | "district";
+type HouseTab = "overview" | "photos" | "history" | "seats";
+type DirectoryMode = "grid" | "list";
 
 const atlas = rawAtlas as AtlasPayload;
 const productionIndex = rawProductions as ProductionPayload;
@@ -328,6 +330,14 @@ function productionIdFor(theatreId: string, title: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+function weeksFor(building: Building) {
+  return weeklyOverrides[building.building_id]?.weeks ?? building.weeks;
+}
+
+function latestShowFor(building: Building) {
+  return [...weeksFor(building)].reverse().find((record) => record.show) ?? null;
+}
+
 function ProductionDetail({
   production,
   color,
@@ -413,9 +423,15 @@ export default function Room() {
   const [mapView, setMapView] = useState<MapViewName>("illustrated");
   const [heatmapOpen, setHeatmapOpen] = useState(false);
   const [selectedProductionId, setSelectedProductionId] = useState<string | null>(null);
+  const [houseTab, setHouseTab] = useState<HouseTab>("overview");
+  const [directoryFilter, setDirectoryFilter] = useState("all");
+  const [directorySort, setDirectorySort] = useState("address");
+  const [directoryMode, setDirectoryMode] = useState<DirectoryMode>("grid");
+  const [savedHouses, setSavedHouses] = useState<string[]>([]);
+  const [houseDrawerOpen, setHouseDrawerOpen] = useState(true);
 
   const building = atlas.buildings.find((candidate) => candidate.building_id === selectedId) ?? initialBuilding;
-  const weeks = weeklyOverrides[building.building_id]?.weeks ?? building.weeks;
+  const weeks = weeksFor(building);
   const mapArtwork = mapArtworks[mapView];
   const selectedPosition = Math.max(0, atlas.buildings.findIndex((candidate) => candidate.building_id === selectedId));
   const week = weeks[Math.min(weekIndex, weeks.length - 1)] ?? weeks[0];
@@ -480,6 +496,27 @@ export default function Room() {
   const totalPerformances = weeks.reduce((total, record) => total + (record.performances ?? 0), 0);
   const activeWeeks = building.active_weeks ?? weeks.filter((record) => record.show != null).length;
   const darkWeeks = building.dark_weeks ?? weeks.length - activeWeeks;
+  const directoryBuildings = (() => {
+    const next = atlas.buildings.filter((candidate) => {
+      if (directoryFilter === "saved") {
+        return savedHouses.includes(candidate.building_id);
+      }
+      if (directoryFilter === "open") {
+        return latestShowFor(candidate) != null;
+      }
+      return true;
+    });
+    return next.sort((left, right) => {
+      if (directorySort === "name") {
+        return left.current_name.localeCompare(right.current_name);
+      }
+      return (left.address || "").localeCompare(right.address || "");
+    });
+  })();
+
+  const firstYear = building.name_history?.[0]?.start?.slice(0, 4) ?? "—";
+  const currentShow = latestShowFor(building);
+  const isSaved = savedHouses.includes(building.building_id);
 
   const bounds = (() => {
     if (!hasGeometry) {
@@ -530,6 +567,8 @@ export default function Room() {
   function selectBuilding(nextBuilding: Building) {
     setPlaying(false);
     setSelectedProductionId(null);
+    setHouseTab("overview");
+    setHouseDrawerOpen(true);
     setWeekIndex(nextBuilding.initial_index ?? 0);
     setHoveredSeat(null);
     setSelectedId(nextBuilding.building_id);
@@ -746,41 +785,116 @@ export default function Room() {
 
       <div className="view-window">
       <section className={`street-section view-panel${activeView === "street" ? " is-visible" : ""}`} id="street-view" aria-labelledby="street-title">
-        <div className="street-heading">
-          <div>
-            <p className="eyebrow">Start outside</p>
-            <h2 id="street-title">Find the entrance, then enter the room.</h2>
-          </div>
-          <p className="street-summary">
-            Each theatre now starts as a building in Midtown. Open its live street view, check the archival street photos, then step down into the seat geometry below.
-          </p>
-        </div>
-        <div className="street-layout">
-          <div className="street-visual">
-            {building.history_images?.current ? (
-              <img src={building.history_images.current.url} alt={`${building.current_name} exterior`} />
-            ) : (
-              <div className="street-placeholder">
-                <span>EXTERIOR VIEW</span>
-                <strong>{building.current_name}</strong>
+        <div className={`directory-layout${houseDrawerOpen ? "" : " drawer-closed"}`}>
+          <div className="directory-main">
+            <div className="directory-heading">
+              <div>
+                <p className="eyebrow">Browse the district</p>
+                <h2 id="street-title">Theatre directory</h2>
               </div>
-            )}
-            <span className="street-visual-label">Current exterior reference</span>
-          </div>
-          <div className="street-copy">
-            <p className="street-address">{streetAddress}</p>
-            <p className="street-note">The live panorama opens in Google Maps so the room itself stays focused on the archive. Street View coverage is uneven across years; this is the present-day doorway.</p>
-            <div className="street-actions">
-              <a className="primary-link" href={streetViewUrl} target="_blank" rel="noreferrer">Open Google Street View <span aria-hidden="true">↗</span></a>
-              <button type="button" className="secondary-link" onClick={() => setActiveView("room")}>Enter seat map <span aria-hidden="true">↓</span></button>
+              <p className="directory-summary">Explore every Broadway house through its exterior, published room, historical names, and weekly archive.</p>
             </div>
-            <div className="archive-links">
-              <span className="archive-label">Historical street sources</span>
-              <a href="https://1940s.nyc/" target="_blank" rel="noreferrer">1940s.NYC <span aria-hidden="true">↗</span></a>
-              <a href="https://80s.nyc/" target="_blank" rel="noreferrer">80s.NYC <span aria-hidden="true">↗</span></a>
-              <a href={archivesUrl} target="_blank" rel="noreferrer">Search archive by address <span aria-hidden="true">↗</span></a>
+            <div className="directory-toolbar" aria-label="Theatre directory controls">
+              <label className="directory-select">
+                <span className="sr-only">Filter theatres</span>
+                <select value={directoryFilter} onChange={(event) => setDirectoryFilter(event.target.value)}>
+                  <option value="all">All Theatres</option>
+                  <option value="open">Open Now</option>
+                  <option value="saved">Saved</option>
+                </select>
+              </label>
+              <label className="directory-select">
+                <span className="sr-only">Sort theatres</span>
+                <select value={directorySort} onChange={(event) => setDirectorySort(event.target.value)}>
+                  <option value="address">Sort by: Address</option>
+                  <option value="name">Sort by: Name</option>
+                </select>
+              </label>
+              <div className="directory-toolbar-spacer" />
+              {!houseDrawerOpen ? (
+                <button type="button" className="drawer-reopen" onClick={() => setHouseDrawerOpen(true)}>Open details <span aria-hidden="true">→</span></button>
+              ) : null}
+              <div className="directory-mode" aria-label="Directory view">
+                <button type="button" className={directoryMode === "list" ? "is-active" : ""} onClick={() => setDirectoryMode("list")} aria-label="List view" aria-pressed={directoryMode === "list"} title="List view"><span aria-hidden="true">☷</span></button>
+                <button type="button" className={directoryMode === "grid" ? "is-active" : ""} onClick={() => setDirectoryMode("grid")} aria-label="Grid view" aria-pressed={directoryMode === "grid"} title="Grid view"><span aria-hidden="true">▦</span></button>
+              </div>
             </div>
+            <div className={`directory-grid ${directoryMode === "list" ? "is-list" : ""}`}>
+              {directoryBuildings.map((candidate) => {
+                const candidateShow = latestShowFor(candidate);
+                const candidateSaved = savedHouses.includes(candidate.building_id);
+                return (
+                  <article className={`house-card${candidate.building_id === selectedId ? " is-selected" : ""}`} key={candidate.building_id}>
+                    <button type="button" className="house-card-open" onClick={() => selectBuilding(candidate)} aria-pressed={candidate.building_id === selectedId}>
+                      <div className="house-card-image">
+                        {candidate.history_images?.current ? <img src={candidate.history_images.current.url} alt={`${candidate.current_name} exterior`} loading="lazy" /> : <div className="house-card-placeholder"><span>{candidate.current_name.slice(0, 1)}</span></div>}
+                        <span className="house-card-shade" aria-hidden="true" />
+                        <span className={`house-card-status ${candidateShow ? "is-open" : "is-dark"}`}>{candidateShow ? "Open" : "Dark"}</span>
+                        <span className={`house-card-star${candidateSaved ? " is-saved" : ""}`} aria-hidden="true">{candidateSaved ? "★" : "☆"}</span>
+                        <span className="house-card-copy">
+                          <small>{candidate.address || "Broadway theatre district"}</small>
+                          <strong>{candidate.current_name}</strong>
+                          <em>{String(Math.max(1, atlas.buildings.indexOf(candidate) + 1)).padStart(2, "0")} / {atlas.buildings.length} houses</em>
+                        </span>
+                      </div>
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="directory-footer-note"><span>{directoryBuildings.length} theatres shown</span><span>Click a house to open its archive</span></div>
           </div>
+          {houseDrawerOpen ? (
+            <aside className="house-drawer" aria-label={`${building.current_name} details`}>
+              <div className="house-drawer-heading">
+                <h2>{building.current_name}</h2>
+                <button type="button" className="house-drawer-close" onClick={() => setHouseDrawerOpen(false)} aria-label="Close theatre details" title="Close theatre details">×</button>
+              </div>
+              <div className="house-tabs" role="tablist" aria-label="Theatre details">
+                {([ ["overview", "Overview"], ["photos", "Photos"], ["history", "History"], ["seats", "Seats"] ] as [HouseTab, string][]).map(([tab, label]) => (
+                  <button key={tab} type="button" role="tab" aria-selected={houseTab === tab} className={houseTab === tab ? "is-active" : ""} onClick={() => setHouseTab(tab)}>{label}</button>
+                ))}
+              </div>
+              {houseTab === "overview" ? (
+                <div className="house-drawer-scroll">
+                  <div className="house-drawer-image">
+                    {building.history_images?.current ? <img src={building.history_images.current.url} alt={`${building.current_name} exterior`} /> : <div className="house-card-placeholder"><span>{building.current_name.slice(0, 1)}</span></div>}
+                  </div>
+                  <div className="house-drawer-body">
+                    <p className="drawer-address">{streetAddress}</p>
+                    <p className="drawer-note">The live panorama opens in Google Maps so the room itself stays focused on the archive. Street View coverage is uneven across years; this is the present-day doorway.</p>
+                    <div className="drawer-actions">
+                      <a className="primary-link" href={streetViewUrl} target="_blank" rel="noreferrer">Open Street View <span aria-hidden="true">↗</span></a>
+                      <button type="button" className="secondary-link" onClick={() => setActiveView("room")}>Enter seat map <span aria-hidden="true">→</span></button>
+                    </div>
+                    <div className="drawer-section">
+                      <p className="drawer-section-label">Quick facts</p>
+                      <div className="drawer-facts">
+                        <span>Seats</span><strong>{building.published_capacity ? number.format(building.published_capacity) : "—"}</strong>
+                        <span>Archive starts</span><strong>{firstYear}</strong>
+                        <span>Current chart</span><strong>{building.chart_name || building.current_name}</strong>
+                        <span>Room status</span><strong>{building.status === "ready" ? "Verified" : building.status === "review" ? "Review" : "Exception"}</strong>
+                      </div>
+                    </div>
+                    <div className="drawer-section drawer-show">
+                      <p className="drawer-section-label">Latest archive record</p>
+                      <div className="drawer-show-row"><span className="drawer-show-mark" aria-hidden="true">{currentShow?.show?.slice(0, 1) ?? "·"}</span><span><strong>{currentShow?.show ?? "No weekly show record"}</strong><small>{currentShow ? `${formatDate(currentShow.week_ending)} / ${pct(currentShow.capacity_pct)} capacity` : "Dark in the latest archive week"}</small></span></div>
+                    </div>
+                    <button type="button" className={`save-house${isSaved ? " is-saved" : ""}`} onClick={() => setSavedHouses((current) => current.includes(building.building_id) ? current.filter((id) => id !== building.building_id) : [...current, building.building_id])}><span aria-hidden="true">{isSaved ? "★" : "☆"}</span>{isSaved ? "Saved to my list" : "Save to my list"}</button>
+                  </div>
+                </div>
+              ) : null}
+              {houseTab === "photos" ? (
+                <div className="house-drawer-scroll drawer-tab-content"><p className="drawer-section-label">Exterior archive</p><div className="drawer-photo-grid">{building.history_images?.current ? <a href={building.history_images.current.page_url} target="_blank" rel="noreferrer"><img src={building.history_images.current.url} alt={`${building.current_name} current exterior`} /><span>Current exterior</span></a> : null}{building.history_images?.historic ? <a href={building.history_images.historic.page_url} target="_blank" rel="noreferrer"><img src={building.history_images.historic.url} alt={`${building.current_name} historical exterior`} /><span>{building.history_images.historic.year || "Historic exterior"}</span></a> : null}</div><a className="secondary-link" href={archivesUrl} target="_blank" rel="noreferrer">Search more archive photos <span aria-hidden="true">↗</span></a></div>
+              ) : null}
+              {houseTab === "history" ? (
+                <div className="house-drawer-scroll drawer-tab-content"><p className="drawer-section-label">Name history</p><div className="drawer-history-list">{historyEvents.map((event, index) => <div key={`${event.name}-${event.start}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{event.name}</strong><small>{event.start === "Current chart" ? "Current chart" : `${formatDate(event.start)} - ${formatDate(event.end)}`}</small></div>)}</div></div>
+              ) : null}
+              {houseTab === "seats" ? (
+                <div className="house-drawer-scroll drawer-tab-content"><p className="drawer-section-label">Published seat geometry</p><div className="seat-fact-large"><strong>{building.extracted_seat_count ? number.format(building.extracted_seat_count) : "—"}</strong><span>{building.extracted_seat_count ? "seats extracted from the published chart" : "seat geometry not available for this room"}</span></div><p className="drawer-note">{building.reason}</p><button type="button" className="primary-link" onClick={() => setActiveView("room")}>Enter seat map <span aria-hidden="true">→</span></button></div>
+              ) : null}
+            </aside>
+          ) : null}
         </div>
       </section>
 

@@ -40,9 +40,9 @@ test("server-renders the Broadway atlas", async () => {
   assert.match(html, /Broadway theatre archive/);
   assert.match(html, /view-window/);
   assert.match(html, /Lyceum Theatre/);
-  assert.match(html, /Find the entrance, then enter the room\./);
-  assert.match(html, /Open Google Street View/);
-  assert.match(html, /1940s\.NYC/);
+  assert.match(html, /Theatre directory/);
+  assert.match(html, /Open Street View/);
+  assert.match(html, /Quick facts/);
   assert.match(html, /What was on that week\?/);
   assert.match(html, /Building history/);
   assert.match(html, /week-scrubber/);
