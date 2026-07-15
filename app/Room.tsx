@@ -214,9 +214,7 @@ export default function Room() {
                   onMouseEnter={() => setHoveredSeat(seat)}
                   onMouseLeave={() => setHoveredSeat(null)}
                 >
-                  <title>
-                    {seat.section}, row {seat.row}, seat {seat.seat}
-                  </title>
+                  <title>{`${seat.section}, row ${seat.row}, seat ${seat.seat}`}</title>
                 </circle>
               );
             })}
