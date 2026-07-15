@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useState } from "react";
 import rawAtlas from "./data/broadway-atlas.json";
+import { ibdbProductionMedia } from "./data/ibdb-production-media";
 import { ibdbTheatreImageUrl, ibdbTheatreMedia } from "./data/ibdb-theatre-media";
 import rawProductions from "./data/broadway-productions.json";
 import rawWeeklyOverrides from "./data/broadway-weekly-overrides.json";
@@ -352,6 +353,7 @@ function ProductionDetail({
 }) {
   const song = production.soundtrack;
   const theatreMedia = ibdbTheatreMedia[production.theatre_id];
+  const productionMedia = ibdbProductionMedia[production.id];
   const embedUrl = song?.videoId
     ? `https://www.youtube-nocookie.com/embed/${song.videoId}?rel=0&modestbranding=1&playsinline=1`
     : null;
@@ -362,7 +364,28 @@ function ProductionDetail({
         <p className="eyebrow">Selected production / {production.kind}</p>
         <button type="button" className="production-detail-close" onClick={onClose} aria-label="Close production detail" title="Close production detail">×</button>
       </div>
-      {theatreMedia ? (
+      {productionMedia ? (
+        <div className="production-media">
+          <a className="production-art production-art-photo production-art-production" href={productionMedia.productionUrl} target="_blank" rel="noreferrer" title={`Open ${production.title} in IBDB`}>
+            <img
+              src={productionMedia.imageUrl}
+              alt={productionMedia.alt}
+              onError={(event) => event.currentTarget.closest(".production-art")?.classList.add("is-fallback")}
+            />
+            <span>Production image: IBDB record <i aria-hidden="true">↗</i></span>
+          </a>
+          {theatreMedia ? (
+            <a className="production-art production-art-photo production-art-theatre" href={theatreMedia.theatreUrl} target="_blank" rel="noreferrer" title={`Open ${theatreMedia.theatreName} in IBDB`}>
+              <img
+                src={ibdbTheatreImageUrl(theatreMedia)}
+                alt={`${theatreMedia.theatreName} from the IBDB theatre archive`}
+                onError={(event) => event.currentTarget.closest(".production-art")?.classList.add("is-fallback")}
+              />
+              <span>House image: IBDB theatre archive <i aria-hidden="true">↗</i></span>
+            </a>
+          ) : null}
+        </div>
+      ) : theatreMedia ? (
         <a className="production-art production-art-photo" href={theatreMedia.theatreUrl} target="_blank" rel="noreferrer" title={`Open ${theatreMedia.theatreName} in IBDB`}>
           <img
             src={ibdbTheatreImageUrl(theatreMedia)}
@@ -420,6 +443,7 @@ function ProductionDetail({
       ) : null}
       <div className="production-detail-actions">
         <button type="button" className="primary-link" onClick={onViewArchive}>View production in archive <span aria-hidden="true">↗</span></button>
+        {productionMedia ? <a className="secondary-link" href={productionMedia.productionUrl} target="_blank" rel="noreferrer">Open IBDB production source <span aria-hidden="true">↗</span></a> : null}
         <a className="secondary-link" href={theatreMedia?.theatreUrl ?? production.sources.production_metadata} target="_blank" rel="noreferrer">Open IBDB theatre source <span aria-hidden="true">↗</span></a>
       </div>
     </aside>

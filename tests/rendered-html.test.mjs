@@ -50,7 +50,7 @@ test("server-renders the Broadway atlas", async () => {
 });
 
 test("keeps all current Broadway rooms and sources wired", async () => {
-  const [css, page, layout, room, soundtrackData, atlasData, productionData, weeklyOverridesData, ibdbTheatreMedia, manifest] = await Promise.all([
+  const [css, page, layout, room, soundtrackData, atlasData, productionData, weeklyOverridesData, ibdbProductionMedia, ibdbTheatreMedia, manifest] = await Promise.all([
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
@@ -59,6 +59,7 @@ test("keeps all current Broadway rooms and sources wired", async () => {
     readFile(new URL("../app/data/broadway-atlas.json", import.meta.url), "utf8"),
     readFile(new URL("../app/data/broadway-productions.json", import.meta.url), "utf8"),
     readFile(new URL("../app/data/broadway-weekly-overrides.json", import.meta.url), "utf8"),
+    readFile(new URL("../app/data/ibdb-production-media.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/data/ibdb-theatre-media.ts", import.meta.url), "utf8"),
     readFile(new URL("../data/seating_manifest.json", import.meta.url), "utf8"),
   ]);
@@ -80,6 +81,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.equal(productions.metadata.theatre_count, 41);
   assert.ok(productions.metadata.production_count >= 1200);
   assert.equal(productions.theatre_production_ids.lyceum.length, 51);
+  assert.match(ibdbProductionMedia, /studio-54--brief-encounter/);
+  assert.match(ibdbProductionMedia, /brief-encounter-488164/);
   assert.ok(productions.productions.some((production) => production.theatre_id === "lyceum" && production.title === "As Is"));
   assert.equal(productions.theatre_production_ids["circle-in-the-square"].length, 47);
   assert.equal(weeklyOverrides["circle-in-the-square"].weeks.length, 1813);
@@ -129,6 +132,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(room, /ProductionDetail/);
   assert.match(room, /broadway-productions/);
   assert.match(room, /ibdb-theatre-media/);
+  assert.match(room, /ibdb-production-media/);
+  assert.match(room, /Production image: IBDB record/);
   assert.match(room, /Image source: IBDB theatre archive/);
 
   await assert.rejects(access(new URL("app/_sites-preview", templateRoot)));

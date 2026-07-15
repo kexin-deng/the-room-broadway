@@ -871,6 +871,11 @@ h3 {
     var(--production-color);
 }
 
+.production-media {
+  display: grid;
+  gap: 8px;
+}
+
 .production-art-photo {
   position: relative;
   min-height: 218px;
@@ -878,6 +883,22 @@ h3 {
   overflow: hidden;
   background: #0d0c0b;
   text-decoration: none;
+}
+
+.production-art-production {
+  min-height: 218px;
+}
+
+.production-art-theatre {
+  min-height: 92px;
+}
+
+.production-art-theatre img {
+  object-position: center 52%;
+}
+
+.production-art-theatre span {
+  padding: 9px 12px;
 }
 
 .production-art-photo img {
