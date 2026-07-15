@@ -915,7 +915,17 @@ export default function Room() {
           </p>
         </div>
         <div className="room-heading-actions">
-          <button type="button" className="heatmap-trigger" onClick={() => setHeatmapOpen(true)} aria-expanded={heatmapOpen} aria-controls="occupancy-heatmap" title="Open attendance heatmap">
+          <button
+            type="button"
+            className="heatmap-trigger"
+            onClick={() => {
+              setSelectedProductionId(playStats[0]?.id ?? null);
+              setHeatmapOpen(true);
+            }}
+            aria-expanded={heatmapOpen}
+            aria-controls="occupancy-heatmap"
+            title="Open attendance heatmap"
+          >
             <span className="heatmap-trigger-glyph" aria-hidden="true"><i /><i /><i /><i /></span>
             <span><strong>Heatmap</strong><small>{playStats.length} plays</small></span>
           </button>
