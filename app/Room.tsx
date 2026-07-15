@@ -95,6 +95,7 @@ type AtlasPayload = {
 type ShowSong = {
   song: string;
   query: string;
+  videoId?: string;
 };
 
 type ViewName = "street" | "room" | "show" | "history";
@@ -190,8 +191,8 @@ export default function Room() {
   const streetAddress = `${building.address || building.current_name}, New York, NY`;
   const streetViewUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(streetAddress)}`;
   const archivesUrl = `https://www.google.com/search/?q=${encodeURIComponent(`${building.current_name} ${building.address || "New York"} NYC tax photo`)}`;
-  const musicUrl = week.show
-    ? `https://music.youtube.com/search?q=${encodeURIComponent(song?.query ?? `${week.show} Broadway original cast recording`)}`
+  const embedUrl = song?.videoId
+    ? `https://www.youtube-nocookie.com/embed/${song.videoId}?rel=0&modestbranding=1&playsinline=1`
     : null;
   const isDark = week.capacity_pct == null;
   const renderedCapacity = week.capacity_pct == null ? 0 : Math.min(1, week.capacity_pct);
@@ -411,7 +412,13 @@ export default function Room() {
 
       <section className={`control-deck view-panel${activeView === "room" ? " is-visible" : ""}`} aria-label="Timeline controls">
         <div className="transport">
-          <button type="button" className="play-button" onClick={() => setPlaying((value) => !value)}>
+          <button
+            type="button"
+            className="play-button"
+            onClick={() => setPlaying((value) => !value)}
+            aria-label={`${playing ? "Pause" : "Play"} seat lighting timeline`}
+            title={`${playing ? "Pause" : "Play"} seat lighting timeline`}
+          >
             {playing ? "Pause" : "Play"}
           </button>
           <div className="metric"><span>Capacity</span><strong>{pct(week.capacity_pct)}</strong></div>
@@ -456,11 +463,22 @@ export default function Room() {
             <span className="show-date">{formatDate(week.week_ending)}</span>
             <h3>{week.show ?? "Dark week"}</h3>
             <p>{week.theatre_name ? `Recorded under the name ${week.theatre_name}.` : "No production was recorded for this theatre in this week."}</p>
-            {week.show && musicUrl ? (
-              <a className="listen-link" href={musicUrl} target="_blank" rel="noreferrer">
-                <span aria-hidden="true">▶</span>
-                {song ? `Open “${song.song}”` : "Open show music"}
-              </a>
+            {embedUrl ? (
+              <div className="player-frame">
+                <iframe
+                  key={embedUrl}
+                  src={embedUrl}
+                  title={`${song?.song ?? week.show} representative track`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+            ) : week.show && song ? (
+              <div className="player-empty">
+                <span>Representative track</span>
+                <strong>{song.song}</strong>
+                <p>No embeddable recording is curated for this track yet.</p>
+              </div>
             ) : null}
           </div>
           <div className="show-facts">
@@ -468,7 +486,7 @@ export default function Room() {
             <div><span>Attendance</span><strong>{week.attendance == null ? "dark" : number.format(week.attendance)}</strong></div>
             <div><span>Performances</span><strong>{week.performances == null ? "dark" : number.format(week.performances)}</strong></div>
             <p className="show-footnote">
-              {song ? `The one-click track is a representative song from ${week.show}, not a recording of this particular week.` : "This record is a play, a dark week, or a production without a curated soundtrack link."}
+              {embedUrl ? `The track is a representative song from ${week.show}, not a recording of this particular week.` : song ? `The representative song is ${song.song}; an embedded source is not curated yet.` : "This record is a play, a dark week, or a production without a curated soundtrack."}
             </p>
           </div>
         </div>

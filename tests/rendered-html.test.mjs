@@ -50,10 +50,11 @@ test("server-renders the Broadway atlas", async () => {
 });
 
 test("keeps all current Broadway rooms and sources wired", async () => {
-  const [css, page, layout, soundtrackData, atlasData, manifest] = await Promise.all([
+  const [css, page, layout, room, soundtrackData, atlasData, manifest] = await Promise.all([
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/Room.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/data/show-songs.json", import.meta.url), "utf8"),
     readFile(new URL("../app/data/broadway-atlas.json", import.meta.url), "utf8"),
     readFile(new URL("../data/seating_manifest.json", import.meta.url), "utf8"),
@@ -70,7 +71,9 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.equal(atlas.buildings.length, 41);
   assert.equal(seatingManifest.length, 41);
   assert.equal(soundtrack.Wicked.song, "Defying Gravity");
+  assert.equal(soundtrack.Wicked.videoId, "Yf9Bt5WFZKs");
   assert.equal(soundtrack["The Phantom of the Opera"].song, "The Music of the Night");
+  assert.ok(soundtrack["The Phantom of the Opera"].videoId);
   assert.ok(atlas.metadata.ready_count >= 15);
   assert.equal(lyceum.current_name, "Lyceum Theatre");
   assert.ok(lyceum.weeks.length >= 1800);
@@ -93,8 +96,11 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(css, /\.history-section/);
   assert.match(css, /\.street-layout/);
   assert.match(css, /\.show-layout/);
+  assert.match(css, /\.player-frame/);
   assert.match(css, /\.seat-map/);
   assert.match(css, /\.week-ticks/);
+  assert.match(room, /youtube-nocookie\.com\/embed/);
+  assert.match(room, /seat lighting timeline/);
 
   await assert.rejects(access(new URL("app/_sites-preview", templateRoot)));
 });
