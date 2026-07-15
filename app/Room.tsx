@@ -234,8 +234,6 @@ const mapSlots: Record<string, MapSlot> = {
   "august-wilson": { row: 8, col: 8 },
 };
 
-const mapStreetLabels = ["W 54th ST", "W 51st ST", "W 48th ST", "W 47th ST", "W 46th ST", "W 45th ST", "W 44th ST", "W 42nd ST"];
-const mapAvenueLabels = ["8 AVE", "7 AVE", "BROADWAY", "6 AVE"];
 const playPalette = ["#2aa889", "#e0a638", "#e8665f", "#7198d1", "#d77aaf", "#7fbd5d", "#d98d4f", "#8f83c6", "#3faaa9", "#d05f89"];
 
 function compactTheatreName(name: string) {
@@ -447,25 +445,10 @@ export default function Room() {
       {mapOpen ? (
         <section className="broadway-map-overlay" id="broadway-map" role="dialog" aria-modal="true" aria-labelledby="broadway-map-title">
           <div className="broadway-map-panel">
-            <div className="map-panel-heading">
-              <div>
-                <p className="eyebrow">The Broadway district</p>
-                <h2 id="broadway-map-title">Choose a theatre</h2>
-              </div>
-              <button type="button" className="map-close" onClick={() => setMapOpen(false)} aria-label="Close Broadway map" title="Close Broadway map">×</button>
-            </div>
-            <div className="map-legend" aria-label="Broadway map legend">
-              <span><i className="legend-dot ready" /> geometry verified</span>
-              <span><i className="legend-dot review" /> needs review</span>
-              <span><i className="legend-dot excluded" /> exception</span>
-            </div>
+            <h2 id="broadway-map-title" className="sr-only">Choose a theatre</h2>
+            <img className="broadway-map-image" src="/broadway-theatre-map.png" alt="Illustrated map of Broadway theatres in New York" />
+            <button type="button" className="map-close" onClick={() => setMapOpen(false)} aria-label="Close Broadway map" title="Close Broadway map">×</button>
             <div className="broadway-map-canvas" aria-label="Clickable map of the 41 Broadway theatres">
-              <div className="map-street-labels" aria-hidden="true">
-                {mapStreetLabels.map((label) => <span key={label}>{label}</span>)}
-              </div>
-              <div className="map-avenue-labels" aria-hidden="true">
-                {mapAvenueLabels.map((label) => <span key={label}>{label}</span>)}
-              </div>
               {atlas.buildings.map((candidate) => {
                 const slot = mapSlots[candidate.building_id];
                 if (!slot) {

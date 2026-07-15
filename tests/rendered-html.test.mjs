@@ -91,6 +91,7 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(layout, /title:\s*"The Room \| Broadway Theatre Archive"/);
   assert.match(css, /\.theatre-picker/);
   assert.match(css, /\.broadway-map-overlay/);
+  assert.match(css, /\.broadway-map-image/);
   assert.match(css, /\.map-building-node/);
   assert.match(css, /\.heatmap-cell/);
   assert.match(css, /\.play-legend/);
@@ -105,6 +106,7 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(room, /youtube-nocookie\.com\/embed/);
   assert.match(room, /seat lighting timeline/);
   assert.match(room, /Choose a theatre/);
+  assert.match(room, /broadway-theatre-map\.png/);
   assert.match(room, /mapSlots/);
   assert.match(room, /Attendance heatmap/);
   assert.match(room, /Productions/);
