@@ -36,7 +36,9 @@ test("server-renders the Broadway atlas", async () => {
   assert.doesNotMatch(html, developmentPreviewMeta);
   assert.match(html, /<title>The Room \| Broadway Theatre Archive<\/title>/i);
   assert.match(html, /The room changes names\. The seats remain\./);
-  assert.match(html, /Selected room/);
+  assert.match(html, /Flip to move through the houses/);
+  assert.match(html, /Previous theatre/);
+  assert.match(html, /view-window/);
   assert.match(html, /Lyceum Theatre/);
   assert.match(html, /Find the entrance, then enter the room\./);
   assert.match(html, /Open Google Street View/);
@@ -44,7 +46,6 @@ test("server-renders the Broadway atlas", async () => {
   assert.match(html, /What was on that week\?/);
   assert.match(html, /Building history/);
   assert.match(html, /week-scrubber/);
-  assert.match(html, /Circle in the Square Theatre/);
   assert.doesNotMatch(html, /react-loading-skeleton|SkeletonPreview|codex-preview/);
 });
 
@@ -86,6 +87,9 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(page, /<Room \/>/);
   assert.match(layout, /title:\s*"The Room \| Broadway Theatre Archive"/);
   assert.match(css, /\.theatre-picker/);
+  assert.match(css, /\.flip-picker/);
+  assert.match(css, /\.view-panel/);
+  assert.match(css, /overflow:\s*hidden/);
   assert.match(css, /\.history-section/);
   assert.match(css, /\.street-layout/);
   assert.match(css, /\.show-layout/);

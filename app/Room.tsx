@@ -97,6 +97,8 @@ type ShowSong = {
   query: string;
 };
 
+type ViewName = "street" | "room" | "show" | "history";
+
 const atlas = rawAtlas as AtlasPayload;
 const soundtrack = showSongs as Record<string, ShowSong>;
 const initialBuilding = atlas.buildings.find((building) => building.building_id === "lyceum") ?? atlas.buildings[0];
@@ -177,8 +179,12 @@ export default function Room() {
   const [weekIndex, setWeekIndex] = useState(initialBuilding.initial_index ?? 0);
   const [playing, setPlaying] = useState(false);
   const [hoveredSeat, setHoveredSeat] = useState<Seat | null>(null);
+  const [activeView, setActiveView] = useState<ViewName>("street");
 
   const building = atlas.buildings.find((candidate) => candidate.building_id === selectedId) ?? initialBuilding;
+  const selectedPosition = Math.max(0, atlas.buildings.findIndex((candidate) => candidate.building_id === selectedId));
+  const previousBuilding = atlas.buildings[(selectedPosition - 1 + atlas.buildings.length) % atlas.buildings.length];
+  const nextBuilding = atlas.buildings[(selectedPosition + 1) % atlas.buildings.length];
   const week = building.weeks[Math.min(weekIndex, building.weeks.length - 1)] ?? building.weeks[0];
   const song = week.show ? soundtrack[week.show] : null;
   const streetAddress = `${building.address || building.current_name}, New York, NY`;
@@ -239,6 +245,13 @@ export default function Room() {
     return events;
   })();
 
+  function selectBuilding(nextBuilding: Building) {
+    setPlaying(false);
+    setWeekIndex(nextBuilding.initial_index ?? 0);
+    setHoveredSeat(null);
+    setSelectedId(nextBuilding.building_id);
+  }
+
   useEffect(() => {
     if (!playing) {
       return;
@@ -260,38 +273,31 @@ export default function Room() {
           </p>
         </div>
         <div className="theatre-picker">
-          <label htmlFor="theatre-picker">Selected room</label>
-          <select
-            id="theatre-picker"
-            value={selectedId}
-            onChange={(event) => {
-              const nextBuilding = atlas.buildings.find((candidate) => candidate.building_id === event.target.value);
-              setPlaying(false);
-              setWeekIndex(nextBuilding?.initial_index ?? 0);
-              setHoveredSeat(null);
-              setSelectedId(event.target.value);
-            }}
-          >
-            {atlas.buildings.map((candidate) => (
-              <option key={candidate.building_id} value={candidate.building_id}>
-                {candidate.current_name}{candidate.status === "excluded" ? " - exception" : candidate.status === "review" ? " - review" : ""}
-              </option>
-            ))}
-          </select>
+          <div className="flip-picker">
+            <button type="button" className="flip-arrow" onClick={() => selectBuilding(previousBuilding)} aria-label={`Previous theatre: ${previousBuilding.current_name}`} title="Previous theatre">‹</button>
+            <div className="flip-label">
+              <span>{String(selectedPosition + 1).padStart(2, "0")} / {atlas.buildings.length}</span>
+              <strong>{building.current_name}</strong>
+              <small>{building.address || "New York, NY"}</small>
+            </div>
+            <button type="button" className="flip-arrow" onClick={() => selectBuilding(nextBuilding)} aria-label={`Next theatre: ${nextBuilding.current_name}`} title="Next theatre">›</button>
+          </div>
           <span className="picker-meta">
-            {atlas.metadata.ready_count} rooms verified to within 5% of the supplied capacity reference
+            Flip to move through the houses
           </span>
         </div>
       </header>
 
       <nav className="journey-nav" aria-label="Room journey">
-        <a className="journey-step is-current" href="#street-view"><span>01</span> Street</a>
-        <a className="journey-step" href="#room"><span>02</span> Room</a>
-        <a className="journey-step" href="#show"><span>03</span> Show + sound</a>
-        <a className="journey-step" href="#history"><span>04</span> History</a>
+        {([ ["street", "Street"], ["room", "Room"], ["show", "Show + sound"], ["history", "History"] ] as [ViewName, string][]).map(([view, label], index) => (
+          <button key={view} type="button" className={`journey-step${activeView === view ? " is-current" : ""}`} onClick={() => setActiveView(view)} title={`Show ${label}`}>
+            <span>{String(index + 1).padStart(2, "0")}</span> {label}
+          </button>
+        ))}
       </nav>
 
-      <section className="street-section" id="street-view" aria-labelledby="street-title">
+      <div className="view-window">
+      <section className={`street-section view-panel${activeView === "street" ? " is-visible" : ""}`} id="street-view" aria-labelledby="street-title">
         <div className="street-heading">
           <div>
             <p className="eyebrow">Start outside</p>
@@ -318,7 +324,7 @@ export default function Room() {
             <p className="street-note">The live panorama opens in Google Maps so the room itself stays focused on the archive. Street View coverage is uneven across years; this is the present-day doorway.</p>
             <div className="street-actions">
               <a className="primary-link" href={streetViewUrl} target="_blank" rel="noreferrer">Open Google Street View <span aria-hidden="true">↗</span></a>
-              <a className="secondary-link" href="#room">Enter seat map <span aria-hidden="true">↓</span></a>
+              <button type="button" className="secondary-link" onClick={() => setActiveView("room")}>Enter seat map <span aria-hidden="true">↓</span></button>
             </div>
             <div className="archive-links">
               <span className="archive-label">Historical street sources</span>
@@ -330,7 +336,7 @@ export default function Room() {
         </div>
       </section>
 
-      <section className="room-heading" aria-labelledby="room-title">
+      <section className={`room-heading view-panel${activeView === "room" ? " is-visible" : ""}`} aria-labelledby="room-title">
         <div>
           <p className="eyebrow">Selected building</p>
           <h2 id="room-title">{building.current_name}</h2>
@@ -347,7 +353,7 @@ export default function Room() {
         </div>
       </section>
 
-      <section className="room-stage" id="room" aria-label={`${building.current_name} seat map`}>
+      <section className={`room-stage view-panel${activeView === "room" ? " is-visible" : ""}`} id="room" aria-label={`${building.current_name} seat map`}>
         {hasGeometry ? (
           <svg
             className={isDark ? "seat-map is-dark" : "seat-map"}
@@ -397,13 +403,13 @@ export default function Room() {
         )}
       </section>
 
-      <section className="room-status" aria-label="Map status">
+      <section className={`room-status view-panel${activeView === "room" ? " is-visible" : ""}`} aria-label="Map status">
         <span className={`status-chip ${building.status}`}>{building.status === "ready" ? "geometry verified" : building.status === "review" ? "geometry needs review" : "proscenium exception"}</span>
         <span>{building.reason}</span>
         {building.notes?.map((note) => <span key={note}>{note}</span>)}
       </section>
 
-      <section className="control-deck" aria-label="Timeline controls">
+      <section className={`control-deck view-panel${activeView === "room" ? " is-visible" : ""}`} aria-label="Timeline controls">
         <div className="transport">
           <button type="button" className="play-button" onClick={() => setPlaying((value) => !value)}>
             {playing ? "Pause" : "Play"}
@@ -437,7 +443,7 @@ export default function Room() {
         </div>
       </section>
 
-      <section className="show-section" id="show" aria-labelledby="show-title">
+      <section className={`show-section view-panel${activeView === "show" ? " is-visible" : ""}`} id="show" aria-labelledby="show-title">
         <div className="show-heading">
           <div>
             <p className="eyebrow">The room was hosting</p>
@@ -468,7 +474,7 @@ export default function Room() {
         </div>
       </section>
 
-      <section className="history-section" id="history" aria-labelledby="history-title">
+      <section className={`history-section view-panel${activeView === "history" ? " is-visible" : ""}`} id="history" aria-labelledby="history-title">
         <div className="history-heading">
           <div>
             <p className="eyebrow">A room with a past</p>
@@ -511,6 +517,7 @@ export default function Room() {
           </div>
         </div>
       </section>
+      </div>
 
       <footer className="atlas-footer">
         <span>{atlas.metadata.caveat}</span>
