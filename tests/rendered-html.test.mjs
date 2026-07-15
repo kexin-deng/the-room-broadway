@@ -50,7 +50,7 @@ test("server-renders the Broadway atlas", async () => {
 });
 
 test("keeps all current Broadway rooms and sources wired", async () => {
-  const [css, page, layout, room, soundtrackData, atlasData, productionData, weeklyOverridesData, ibdbProductionMedia, ibdbTheatreMedia, manifest] = await Promise.all([
+  const [css, page, layout, room, soundtrackData, atlasData, productionData, weeklyOverridesData, ibdbProductionMedia, ibdbTheatreMedia, productionFeaturedDetails, manifest] = await Promise.all([
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
@@ -61,6 +61,7 @@ test("keeps all current Broadway rooms and sources wired", async () => {
     readFile(new URL("../app/data/broadway-weekly-overrides.json", import.meta.url), "utf8"),
     readFile(new URL("../app/data/ibdb-production-media.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/data/ibdb-theatre-media.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/data/production-featured-details.ts", import.meta.url), "utf8"),
     readFile(new URL("../data/seating_manifest.json", import.meta.url), "utf8"),
   ]);
 
@@ -90,6 +91,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.equal(soundtrack.Wicked.videoId, "Yf9Bt5WFZKs");
   assert.equal(soundtrack["The Phantom of the Opera"].song, "The Music of the Night");
   assert.ok(soundtrack["The Phantom of the Opera"].videoId);
+  assert.equal(soundtrack["Liza's at the Palace...."].song, "Maybe This Time");
+  assert.equal(soundtrack["Liza's at the Palace...."].spotifyTrackId, "2Oam4p5G5GfyzLLBuMTJty");
   assert.ok(atlas.metadata.ready_count >= 15);
   assert.equal(lyceum.current_name, "Lyceum Theatre");
   assert.ok(lyceum.weeks.length >= 1800);
@@ -118,6 +121,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(css, /\.street-layout/);
   assert.match(css, /\.show-layout/);
   assert.match(css, /\.player-frame/);
+  assert.match(css, /\.show-production-file/);
+  assert.match(css, /\.show-sound/);
   assert.match(css, /\.seat-map/);
   assert.match(css, /\.week-ticks/);
   assert.match(room, /youtube-nocookie\.com\/embed/);
@@ -135,6 +140,10 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(room, /broadway-productions/);
   assert.match(room, /ibdb-theatre-media/);
   assert.match(room, /ibdb-production-media/);
+  assert.match(room, /production-featured-details/);
+  assert.match(room, /open\.spotify\.com\/embed\/track/);
+  assert.match(productionFeaturedDetails, /palace--liza-s-at-the-palace/);
+  assert.match(productionFeaturedDetails, /2009 Tony Award/);
   assert.match(room, /Production image: IBDB record/);
   assert.doesNotMatch(room, /House image: IBDB theatre archive/);
 

@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useState } from "react";
 import rawAtlas from "./data/broadway-atlas.json";
+import { productionFeaturedDetails } from "./data/production-featured-details";
 import { ibdbProductionMedia } from "./data/ibdb-production-media";
 import { ibdbTheatreMedia } from "./data/ibdb-theatre-media";
 import rawProductions from "./data/broadway-productions.json";
@@ -99,7 +100,10 @@ type AtlasPayload = {
 type ShowSong = {
   song: string;
   query: string;
+  artist?: string;
   videoId?: string;
+  spotifyTrackId?: string;
+  recordingNote?: string;
 };
 
 type ProductionRecord = {
@@ -332,6 +336,20 @@ function productionIdFor(theatreId: string, title: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+function musicEmbedUrl(song: ShowSong | null | undefined) {
+  if (song?.videoId) {
+    return `https://www.youtube-nocookie.com/embed/${song.videoId}?rel=0&modestbranding=1&playsinline=1`;
+  }
+  if (song?.spotifyTrackId) {
+    return `https://open.spotify.com/embed/track/${song.spotifyTrackId}?utm_source=generator&theme=0`;
+  }
+  return null;
+}
+
+function musicEmbedType(song: ShowSong | null | undefined) {
+  return song?.spotifyTrackId ? "spotify" : "youtube";
+}
+
 function weeksFor(building: Building) {
   return weeklyOverrides[building.building_id]?.weeks ?? building.weeks;
 }
@@ -349,12 +367,12 @@ function ProductionDetail({
   onClose: () => void;
   onViewArchive: () => void;
 }) {
-  const song = production.soundtrack;
+  const feature = productionFeaturedDetails[production.id];
+  const song = production.soundtrack ?? soundtrack[production.title] ?? null;
   const theatreMedia = ibdbTheatreMedia[production.theatre_id];
   const productionMedia = ibdbProductionMedia[production.id];
-  const embedUrl = song?.videoId
-    ? `https://www.youtube-nocookie.com/embed/${song.videoId}?rel=0&modestbranding=1&playsinline=1`
-    : null;
+  const embedUrl = musicEmbedUrl(song);
+  const embedType = musicEmbedType(song);
 
   return (
     <aside className="production-detail" aria-label={`${production.title} production detail`}>
@@ -376,6 +394,13 @@ function ProductionDetail({
         <h3>{production.title}</h3>
         <p>{production.theatre_name} / {formatDate(production.stats.first_week)} - {formatDate(production.stats.last_week)}</p>
       </div>
+      {feature ? (
+        <div className="production-verified-file">
+          <span>{feature.classification}</span>
+          <strong>{formatDate(feature.officialOpening)} - {formatDate(feature.officialClosing)}</strong>
+          {feature.featuredArtist ? <small>Featuring {feature.featuredArtist}</small> : null}
+        </div>
+      ) : null}
       <div className="production-stat-grid">
         <div><span>Recorded weeks</span><strong>{number.format(production.stats.weeks_recorded)}</strong></div>
         <div><span>Performances</span><strong>{number.format(production.stats.performances)}</strong></div>
@@ -395,12 +420,19 @@ function ProductionDetail({
           </div>
         ))}
       </div>
+      {feature ? (
+        <div className="production-credits">
+          <div className="production-section-label">Verified production file</div>
+          {feature.credits.map((credit) => <span key={credit.label}><b>{credit.label}</b>{credit.value}</span>)}
+          {feature.awards.map((award) => <span key={award}><b>Awards</b>{award}</span>)}
+        </div>
+      ) : null}
       {song ? (
         <div className="production-soundtrack">
-          <div className="production-section-label">Original production soundtrack</div>
-          <strong>{song.song}</strong>
+          <div className="production-section-label">Listening room</div>
+          <strong>{song.song}{song.artist ? ` - ${song.artist}` : ""}</strong>
           {embedUrl ? (
-            <div className="production-player">
+            <div className={`production-player is-${embedType}`}>
               <iframe
                 src={embedUrl}
                 title={`${song.song} from ${production.title}`}
@@ -409,13 +441,15 @@ function ProductionDetail({
               />
             </div>
           ) : (
-            <span className="production-soundtrack-note">A representative recording is indexed; an embeddable source is not curated yet.</span>
+            <span className="production-soundtrack-note">A representative recording is indexed; a verified embedded source is not curated yet.</span>
           )}
+          {song.recordingNote ? <span className="production-soundtrack-note">{song.recordingNote}</span> : null}
         </div>
       ) : null}
       <div className="production-detail-actions">
         <button type="button" className="primary-link" onClick={onViewArchive}>View production in archive <span aria-hidden="true">↗</span></button>
-        {productionMedia ? <a className="secondary-link" href={productionMedia.productionUrl} target="_blank" rel="noreferrer">Open IBDB production source <span aria-hidden="true">↗</span></a> : null}
+        {feature ? <a className="secondary-link" href={feature.productionUrl} target="_blank" rel="noreferrer">Open verified production record <span aria-hidden="true">↗</span></a> : null}
+        {!feature && productionMedia ? <a className="secondary-link" href={productionMedia.productionUrl} target="_blank" rel="noreferrer">Open IBDB production source <span aria-hidden="true">↗</span></a> : null}
         <a className="secondary-link" href={theatreMedia?.theatreUrl ?? production.sources.production_metadata} target="_blank" rel="noreferrer">Open IBDB theatre source <span aria-hidden="true">↗</span></a>
       </div>
     </aside>
@@ -444,13 +478,14 @@ export default function Room() {
   const mapArtwork = mapArtworks[mapView];
   const selectedPosition = Math.max(0, atlas.buildings.findIndex((candidate) => candidate.building_id === selectedId));
   const week = weeks[Math.min(weekIndex, weeks.length - 1)] ?? weeks[0];
-  const song = week.show ? soundtrack[week.show] : null;
+  const weeklyProduction = week.show ? productionsById.get(productionIdFor(building.building_id, week.show)) ?? null : null;
+  const productionFeature = weeklyProduction ? productionFeaturedDetails[weeklyProduction.id] : undefined;
+  const song = weeklyProduction?.soundtrack ?? (week.show ? soundtrack[week.show] : null);
   const streetAddress = `${building.address || building.current_name}, New York, NY`;
   const streetViewUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(streetAddress)}`;
   const archivesUrl = `https://www.google.com/search/?q=${encodeURIComponent(`${building.current_name} ${building.address || "New York"} NYC tax photo`)}`;
-  const embedUrl = song?.videoId
-    ? `https://www.youtube-nocookie.com/embed/${song.videoId}?rel=0&modestbranding=1&playsinline=1`
-    : null;
+  const embedUrl = musicEmbedUrl(song);
+  const embedType = musicEmbedType(song);
   const isDark = week.capacity_pct == null;
   const renderedCapacity = week.capacity_pct == null ? 0 : Math.min(1, week.capacity_pct);
   const litSeats = Math.round(renderedCapacity * building.seats.length);
@@ -1045,34 +1080,80 @@ export default function Room() {
         </div>
         <div className="show-layout">
           <div className="show-card">
-            <span className="show-date">{formatDate(week.week_ending)}</span>
-            <h3>{week.show ?? "Dark week"}</h3>
-            <p>{week.theatre_name ? `Recorded under the name ${week.theatre_name}.` : "No production was recorded for this theatre in this week."}</p>
-            {embedUrl ? (
-              <div className="player-frame">
-                <iframe
-                  key={embedUrl}
-                  src={embedUrl}
-                  title={`${song?.song ?? week.show} representative track`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              </div>
-            ) : week.show && song ? (
-              <div className="player-empty">
-                <span>Representative track</span>
-                <strong>{song.song}</strong>
-                <p>No embeddable recording is curated for this track yet.</p>
+            <div className="show-card-heading">
+              <span className="show-date">{formatDate(week.week_ending)}</span>
+              <h3>{week.show ?? "Dark week"}</h3>
+              <p>{week.theatre_name ? `Recorded under the name ${week.theatre_name}.` : "No production was recorded for this theatre in this week."}</p>
+            </div>
+            {song ? (
+              <section className="show-sound" aria-label={`${song.song} listening room`}>
+                <div className="show-sound-heading">
+                  <span>Listening room</span>
+                  <strong>{song.song}</strong>
+                  <small>{song.artist ?? "Representative song from this production"}</small>
+                </div>
+                {embedUrl ? (
+                  <div className={`player-frame is-${embedType}`}>
+                    <iframe
+                      key={embedUrl}
+                      src={embedUrl}
+                      title={`${song.song} from ${week.show}`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  <div className="player-empty">
+                    <span>Listening source</span>
+                    <strong>Not yet verified for in-page playback</strong>
+                    <p>The archive keeps the song identification, but does not present an unverified stream as if it were the original recording.</p>
+                  </div>
+                )}
+                {song.recordingNote ? <p className="recording-note">{song.recordingNote}</p> : null}
+              </section>
+            ) : week.show ? (
+              <div className="player-empty show-sound-empty">
+                <span>Listening room</span>
+                <strong>No verified recording has been curated yet.</strong>
+                <p>This is kept separate from the weekly archive so a play or concert is never assigned a made-up soundtrack.</p>
               </div>
             ) : null}
           </div>
-          <div className="show-facts">
-            <div><span>Gross</span><strong>{week.gross == null ? "dark" : currency.format(week.gross)}</strong></div>
-            <div><span>Attendance</span><strong>{week.attendance == null ? "dark" : number.format(week.attendance)}</strong></div>
-            <div><span>Performances</span><strong>{week.performances == null ? "dark" : number.format(week.performances)}</strong></div>
-            <p className="show-footnote">
-              {embedUrl ? `The track is a representative song from ${week.show}, not a recording of this particular week.` : song ? `The representative song is ${song.song}; an embedded source is not curated yet.` : "This record is a play, a dark week, or a production without a curated soundtrack."}
-            </p>
+          <div className="show-side">
+            <div className="show-facts">
+              <div><span>This week: gross</span><strong>{week.gross == null ? "dark" : currency.format(week.gross)}</strong></div>
+              <div><span>This week: attendance</span><strong>{week.attendance == null ? "dark" : number.format(week.attendance)}</strong></div>
+              <div><span>This week: performances</span><strong>{week.performances == null ? "dark" : number.format(week.performances)}</strong></div>
+              <div><span>Recorded run</span><strong>{weeklyProduction ? `${number.format(weeklyProduction.stats.weeks_recorded)} weeks` : "archive only"}</strong></div>
+              <div><span>Mean occupancy</span><strong>{weeklyProduction ? pct(weeklyProduction.stats.mean_capacity_pct) : pct(week.capacity_pct)}</strong></div>
+              <div><span>Mean ticket</span><strong>{weeklyProduction?.stats.mean_avg_ticket_price == null ? "dark" : currency.format(weeklyProduction.stats.mean_avg_ticket_price)}</strong></div>
+            </div>
+            {productionFeature ? (
+              <section className="show-production-file" aria-label={`${week.show} production file`}>
+                <div className="show-file-heading">
+                  <span>Verified production file</span>
+                  <a href={productionFeature.productionUrl} target="_blank" rel="noreferrer" title={`Open ${week.show} in IBDB`}>IBDB source <i aria-hidden="true">↗</i></a>
+                </div>
+                <p className="show-file-classification">{productionFeature.classification}</p>
+                <div className="show-file-grid">
+                  <div><span>Official run</span><strong>{formatDate(productionFeature.officialOpening)} - {formatDate(productionFeature.officialClosing)}</strong></div>
+                  <div><span>Official performances</span><strong>{number.format(productionFeature.officialPerformances)}</strong></div>
+                  {productionFeature.featuredArtist ? <div><span>Featured artist</span><strong>{productionFeature.featuredArtist}</strong></div> : null}
+                </div>
+                <div className="show-file-list">
+                  {productionFeature.credits.map((credit) => <p key={credit.label}><span>{credit.label}</span><strong>{credit.value}</strong></p>)}
+                </div>
+                <div className="show-file-songbook">
+                  <span>Songbook includes</span>
+                  <p>{productionFeature.songs.join(" / ")}</p>
+                </div>
+                <div className="show-file-awards">
+                  {productionFeature.awards.map((award) => <span key={award}>{award}</span>)}
+                </div>
+              </section>
+            ) : (
+              <p className="show-footnote">The weekly gross archive supplies the title, theatre, attendance, ticket price, capacity, and performance count for this record. More production metadata appears as it is checked against a specific source.</p>
+            )}
           </div>
         </div>
       </section>
