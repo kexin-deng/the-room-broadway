@@ -92,6 +92,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(css, /\.theatre-picker/);
   assert.match(css, /\.broadway-map-overlay/);
   assert.match(css, /\.map-building-node/);
+  assert.match(css, /\.heatmap-cell/);
+  assert.match(css, /\.play-legend/);
   assert.match(css, /\.view-panel/);
   assert.match(css, /overflow:\s*hidden/);
   assert.match(css, /\.history-section/);
@@ -104,6 +106,9 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(room, /seat lighting timeline/);
   assert.match(room, /Choose a theatre/);
   assert.match(room, /mapSlots/);
+  assert.match(room, /Attendance heatmap/);
+  assert.match(room, /Productions/);
+  assert.match(room, /playStats/);
 
   await assert.rejects(access(new URL("app/_sites-preview", templateRoot)));
 });

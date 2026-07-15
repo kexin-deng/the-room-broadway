@@ -180,6 +180,16 @@ type MapSlot = {
   col: number;
 };
 
+type PlayStat = {
+  name: string;
+  weeks: number;
+  performances: number;
+  firstIndex: number;
+  firstWeek: string;
+  lastWeek: string;
+  color: string;
+};
+
 const mapSlots: Record<string, MapSlot> = {
   "studio-54": { row: 1, col: 6 },
   "neil-simon": { row: 1, col: 2 },
@@ -226,9 +236,23 @@ const mapSlots: Record<string, MapSlot> = {
 
 const mapStreetLabels = ["W 54th ST", "W 51st ST", "W 48th ST", "W 47th ST", "W 46th ST", "W 45th ST", "W 44th ST", "W 42nd ST"];
 const mapAvenueLabels = ["8 AVE", "7 AVE", "BROADWAY", "6 AVE"];
+const playPalette = ["#2aa889", "#e0a638", "#e8665f", "#7198d1", "#d77aaf", "#7fbd5d", "#d98d4f", "#8f83c6", "#3faaa9", "#d05f89"];
 
 function compactTheatreName(name: string) {
   return name.replace(/ Theatre$| Theater$/, "");
+}
+
+function heatmapColumn(value: string) {
+  const date = new Date(`${value}T00:00:00`);
+  const start = new Date(date.getFullYear(), 0, 1);
+  return Math.max(1, Math.min(53, Math.floor((date.getTime() - start.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1));
+}
+
+function rgbaFromHex(hex: string, alpha: number) {
+  const red = Number.parseInt(hex.slice(1, 3), 16);
+  const green = Number.parseInt(hex.slice(3, 5), 16);
+  const blue = Number.parseInt(hex.slice(5, 7), 16);
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 }
 
 export default function Room() {
@@ -238,6 +262,7 @@ export default function Room() {
   const [hoveredSeat, setHoveredSeat] = useState<Seat | null>(null);
   const [activeView, setActiveView] = useState<ViewName>("street");
   const [mapOpen, setMapOpen] = useState(false);
+  const [heatmapOpen, setHeatmapOpen] = useState(false);
 
   const building = atlas.buildings.find((candidate) => candidate.building_id === selectedId) ?? initialBuilding;
   const selectedPosition = Math.max(0, atlas.buildings.findIndex((candidate) => candidate.building_id === selectedId));
@@ -254,6 +279,51 @@ export default function Room() {
   const litSeats = Math.round(renderedCapacity * building.seats.length);
   const seatColor = colorFromPrice(week.avg_ticket_price);
   const hasGeometry = building.seats.length > 0;
+
+  const playStats = (() => {
+    const stats = new Map<string, Omit<PlayStat, "color">>();
+    building.weeks.forEach((record, index) => {
+      if (!record.show) {
+        return;
+      }
+      const current = stats.get(record.show);
+      if (current) {
+        current.weeks += 1;
+        current.performances += record.performances ?? 0;
+        current.lastWeek = record.week_ending;
+        return;
+      }
+      stats.set(record.show, {
+        name: record.show,
+        weeks: 1,
+        performances: record.performances ?? 0,
+        firstIndex: index,
+        firstWeek: record.week_ending,
+        lastWeek: record.week_ending,
+      });
+    });
+    return [...stats.values()].map((stat, index) => ({
+      ...stat,
+      color: playPalette[index % playPalette.length],
+    }));
+  })();
+
+  const playColors = new Map(playStats.map((stat) => [stat.name, stat.color]));
+  const heatmapYears = (() => {
+    const years = new Map<string, Array<{ record: Week; index: number }>>();
+    building.weeks.forEach((record, index) => {
+      const year = record.week_ending.slice(0, 4);
+      const current = years.get(year) ?? [];
+      current.push({ record, index });
+      years.set(year, current);
+    });
+    return [...years.entries()].map(([year, cells]) => ({ year, cells }));
+  })();
+  const capacityWeeks = building.weeks.filter((record) => record.capacity_pct != null);
+  const averageCapacity = capacityWeeks.length
+    ? capacityWeeks.reduce((total, record) => total + (record.capacity_pct ?? 0), 0) / capacityWeeks.length
+    : null;
+  const totalPerformances = building.weeks.reduce((total, record) => total + (record.performances ?? 0), 0);
 
   const bounds = (() => {
     if (!hasGeometry) {
@@ -325,17 +395,18 @@ export default function Room() {
   }, [building.weeks.length, playing, selectedId]);
 
   useEffect(() => {
-    if (!mapOpen) {
+    if (!mapOpen && !heatmapOpen) {
       return;
     }
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMapOpen(false);
+        setHeatmapOpen(false);
       }
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [mapOpen]);
+  }, [heatmapOpen, mapOpen]);
 
   return (
     <main className="atlas-shell">
@@ -424,6 +495,84 @@ export default function Room() {
         </section>
       ) : null}
 
+      {heatmapOpen ? (
+        <section className="occupancy-overlay" id="occupancy-heatmap" role="dialog" aria-modal="true" aria-labelledby="occupancy-title">
+          <div className="occupancy-panel">
+            <div className="heatmap-panel-heading">
+              <div>
+                <p className="eyebrow">{building.current_name} / weekly archive</p>
+                <h2 id="occupancy-title">Attendance heatmap</h2>
+              </div>
+              <button type="button" className="heatmap-close" onClick={() => setHeatmapOpen(false)} aria-label="Close attendance heatmap" title="Close attendance heatmap">×</button>
+            </div>
+            <div className="heatmap-summary">
+              <div><span>Productions</span><strong>{playStats.length}</strong></div>
+              <div><span>Recorded weeks</span><strong>{number.format(building.weeks.length)}</strong></div>
+              <div><span>Mean occupancy</span><strong>{averageCapacity == null ? "dark" : pct(averageCapacity)}</strong></div>
+              <div><span>Performances</span><strong>{number.format(totalPerformances)}</strong></div>
+            </div>
+            <div className="heatmap-body">
+              <div className="heatmap-graph">
+                <div className="heatmap-week-labels" aria-hidden="true"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span></div>
+                <div className="heatmap-grid" style={{ "--heatmap-rows": heatmapYears.length } as CSSProperties}>
+                  {heatmapYears.map(({ year, cells }) => (
+                    <div className="heatmap-row" key={year}>
+                      <span className="heatmap-year">{year}</span>
+                      <div className="heatmap-cells">
+                        {cells.map(({ record, index }) => {
+                          const playColor = record.show ? playColors.get(record.show) ?? "#8b8278" : "#8b8278";
+                          const alpha = record.capacity_pct == null ? 0.2 : 0.16 + Math.min(1, record.capacity_pct) * 0.78;
+                          const label = `${formatDate(record.week_ending)}: ${record.show ?? "Dark week"}; ${pct(record.capacity_pct)} capacity`;
+                          return (
+                            <button
+                              className={`heatmap-cell${record.show ? " has-play" : " is-dark"}${index === weekIndex ? " is-current" : ""}`}
+                              key={`${record.week_ending}-${index}`}
+                              type="button"
+                              style={{ gridColumn: heatmapColumn(record.week_ending), "--heat-fill": rgbaFromHex(playColor, alpha), "--heat-stroke": playColor } as CSSProperties}
+                              onClick={() => {
+                                setWeekIndex(index);
+                                setHeatmapOpen(false);
+                                setActiveView("room");
+                              }}
+                              aria-label={label}
+                              aria-pressed={index === weekIndex}
+                              title={label}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="play-legend" aria-label="Productions in this theatre">
+                <div className="play-legend-heading"><span>Plays in this theatre</span><strong>{playStats.length}</strong></div>
+                <div className="play-legend-list">
+                  {playStats.map((stat) => (
+                    <button
+                      type="button"
+                      className="play-legend-item"
+                      key={stat.name}
+                      onClick={() => {
+                        setWeekIndex(stat.firstIndex);
+                        setHeatmapOpen(false);
+                        setActiveView("room");
+                      }}
+                      title={`${stat.name}: ${stat.weeks} weeks, ${stat.performances} performances`}
+                    >
+                      <i style={{ background: stat.color }} aria-hidden="true" />
+                      <span>{stat.name}</span>
+                      <small>{stat.weeks}w / {stat.performances}p</small>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="heatmap-panel-footer"><span>Each square is one week</span><span>Color intensity = occupancy / accent = play</span></div>
+          </div>
+        </section>
+      ) : null}
+
       <nav className="journey-nav" aria-label="Room journey">
         {([ ["street", "Street"], ["room", "Room"], ["show", "Show + sound"], ["history", "History"] ] as [ViewName, string][]).map(([view, label], index) => (
           <button key={view} type="button" className={`journey-step${activeView === view ? " is-current" : ""}`} onClick={() => setActiveView(view)} title={`Show ${label}`}>
@@ -480,12 +629,18 @@ export default function Room() {
             {building.address || "New York, NY"}. {building.extracted_seat_count ? `${number.format(building.extracted_seat_count)} extracted seats` : "No proscenium seat geometry"}, with {number.format(building.active_weeks ?? 0)} active weeks and {number.format(building.dark_weeks ?? 0)} dark weeks in the archive.
           </p>
         </div>
-        <div className="week-readout" aria-live="polite">
-          <span className="readout-label">{formatDate(week.week_ending)}</span>
-          <strong>{week.show ?? "dark"}</strong>
-          <span>
-            {pct(week.capacity_pct)}{week.avg_ticket_price != null ? ` / ${currency.format(week.avg_ticket_price)} avg` : ""}
-          </span>
+        <div className="room-heading-actions">
+          <button type="button" className="heatmap-trigger" onClick={() => setHeatmapOpen(true)} aria-expanded={heatmapOpen} aria-controls="occupancy-heatmap" title="Open attendance heatmap">
+            <span className="heatmap-trigger-glyph" aria-hidden="true"><i /><i /><i /><i /></span>
+            <span><strong>Heatmap</strong><small>{playStats.length} plays</small></span>
+          </button>
+          <div className="week-readout" aria-live="polite">
+            <span className="readout-label">{formatDate(week.week_ending)}</span>
+            <strong>{week.show ?? "dark"}</strong>
+            <span>
+              {pct(week.capacity_pct)}{week.avg_ticket_price != null ? ` / ${currency.format(week.avg_ticket_price)} avg` : ""}
+            </span>
+          </div>
         </div>
       </section>
 
