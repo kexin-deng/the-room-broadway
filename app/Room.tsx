@@ -701,7 +701,7 @@ export default function Room() {
 
       {heatmapOpen ? (
         <section className="occupancy-overlay" id="occupancy-heatmap" role="dialog" aria-modal="true" aria-labelledby="occupancy-title">
-          <div className="occupancy-panel">
+          <div className={`occupancy-panel${selectedProduction ? " has-production" : ""}`}>
             <div className="heatmap-panel-heading">
               <div>
                 <p className="eyebrow">{building.current_name} / weekly archive</p>
