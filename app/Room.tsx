@@ -2,6 +2,8 @@
 
 import { type CSSProperties, useEffect, useState } from "react";
 import rawAtlas from "./data/broadway-atlas.json";
+import rawProductions from "./data/broadway-productions.json";
+import rawWeeklyOverrides from "./data/broadway-weekly-overrides.json";
 import showSongs from "./data/show-songs.json";
 
 type Seat = {
@@ -98,11 +100,53 @@ type ShowSong = {
   videoId?: string;
 };
 
+type ProductionRecord = {
+  id: string;
+  theatre_id: string;
+  theatre_name: string;
+  historical_theatre_names: string[];
+  title: string;
+  kind: "musical" | "production";
+  metadata_status: "soundtrack-curated" | "weekly-archive-only";
+  stats: {
+    first_week: string;
+    last_week: string;
+    weeks_recorded: number;
+    performances: number;
+    attendance: number;
+    gross: number;
+    mean_capacity_pct: number | null;
+    mean_avg_ticket_price: number | null;
+    peak_capacity_pct: number | null;
+  };
+  runs: Array<{
+    start: string;
+    end: string;
+    weeks_recorded: number;
+    performances: number;
+  }>;
+  week_indices: number[];
+  soundtrack: ShowSong | null;
+  sources: {
+    weekly_archive: string;
+    production_metadata: string;
+  };
+};
+
+type ProductionPayload = {
+  productions: ProductionRecord[];
+};
+
+type WeeklyOverridePayload = Record<string, { aliases: string[]; weeks: Week[] }>;
+
 type ViewName = "street" | "room" | "show" | "history";
 type MapViewName = "illustrated" | "district";
 
 const atlas = rawAtlas as AtlasPayload;
+const productionIndex = rawProductions as ProductionPayload;
+const weeklyOverrides = rawWeeklyOverrides as WeeklyOverridePayload;
 const soundtrack = showSongs as Record<string, ShowSong>;
+const productionsById = new Map(productionIndex.productions.map((production) => [production.id, production]));
 const initialBuilding = atlas.buildings.find((building) => building.building_id === "lyceum") ?? atlas.buildings[0];
 
 const mapArtworks: Record<MapViewName, {
@@ -205,6 +249,7 @@ type MapSlot = {
 };
 
 type PlayStat = {
+  id: string;
   name: string;
   weeks: number;
   performances: number;
@@ -277,6 +322,87 @@ function rgbaFromHex(hex: string, alpha: number) {
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 }
 
+function productionIdFor(theatreId: string, title: string) {
+  return `${theatreId}--${title.toLowerCase().replace(/&/g, "and")}`
+    .replace(/[^a-z0-9]/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function ProductionDetail({
+  production,
+  color,
+  onClose,
+  onViewArchive,
+}: {
+  production: ProductionRecord;
+  color: string;
+  onClose: () => void;
+  onViewArchive: () => void;
+}) {
+  const song = production.soundtrack;
+  const embedUrl = song?.videoId
+    ? `https://www.youtube-nocookie.com/embed/${song.videoId}?rel=0&modestbranding=1&playsinline=1`
+    : null;
+
+  return (
+    <aside className="production-detail" aria-label={`${production.title} production detail`}>
+      <div className="production-detail-heading">
+        <p className="eyebrow">Selected production / {production.kind}</p>
+        <button type="button" className="production-detail-close" onClick={onClose} aria-label="Close production detail" title="Close production detail">×</button>
+      </div>
+      <div className="production-art" style={{ "--production-color": color } as CSSProperties} aria-hidden="true">
+        <strong>{production.title.slice(0, 1)}</strong>
+        <span>Broadway archive</span>
+      </div>
+      <div className="production-detail-title">
+        <h3>{production.title}</h3>
+        <p>{production.theatre_name} / {formatDate(production.stats.first_week)} - {formatDate(production.stats.last_week)}</p>
+      </div>
+      <div className="production-stat-grid">
+        <div><span>Recorded weeks</span><strong>{number.format(production.stats.weeks_recorded)}</strong></div>
+        <div><span>Performances</span><strong>{number.format(production.stats.performances)}</strong></div>
+        <div><span>Mean occupancy</span><strong>{pct(production.stats.mean_capacity_pct)}</strong></div>
+        <div><span>Gross archive</span><strong>{currency.format(production.stats.gross)}</strong></div>
+      </div>
+      <p className="production-detail-copy">
+        This production is organized from the weekly Broadway grosses archive. The colored weeks at left show its recorded run inside {production.theatre_name}; gaps remain dark when the archive has no row for the title.
+      </p>
+      <div className="production-runs">
+        <div className="production-section-label">Recorded runs</div>
+        {production.runs.map((run, index) => (
+          <div className="production-run" key={`${run.start}-${run.end}`}>
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            <strong>{formatDate(run.start)} - {formatDate(run.end)}</strong>
+            <small>{number.format(run.weeks_recorded)} weeks / {number.format(run.performances)} performances</small>
+          </div>
+        ))}
+      </div>
+      {song ? (
+        <div className="production-soundtrack">
+          <div className="production-section-label">Original production soundtrack</div>
+          <strong>{song.song}</strong>
+          {embedUrl ? (
+            <div className="production-player">
+              <iframe
+                src={embedUrl}
+                title={`${song.song} from ${production.title}`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          ) : (
+            <span className="production-soundtrack-note">A representative recording is indexed; an embeddable source is not curated yet.</span>
+          )}
+        </div>
+      ) : null}
+      <div className="production-detail-actions">
+        <button type="button" className="primary-link" onClick={onViewArchive}>View production in archive <span aria-hidden="true">↗</span></button>
+        <a className="secondary-link" href={production.sources.production_metadata} target="_blank" rel="noreferrer">Open IBDB source <span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+  );
+}
+
 export default function Room() {
   const [selectedId, setSelectedId] = useState(initialBuilding.building_id);
   const [weekIndex, setWeekIndex] = useState(initialBuilding.initial_index ?? 0);
@@ -286,11 +412,13 @@ export default function Room() {
   const [mapOpen, setMapOpen] = useState(false);
   const [mapView, setMapView] = useState<MapViewName>("illustrated");
   const [heatmapOpen, setHeatmapOpen] = useState(false);
+  const [selectedProductionId, setSelectedProductionId] = useState<string | null>(null);
 
   const building = atlas.buildings.find((candidate) => candidate.building_id === selectedId) ?? initialBuilding;
+  const weeks = weeklyOverrides[building.building_id]?.weeks ?? building.weeks;
   const mapArtwork = mapArtworks[mapView];
   const selectedPosition = Math.max(0, atlas.buildings.findIndex((candidate) => candidate.building_id === selectedId));
-  const week = building.weeks[Math.min(weekIndex, building.weeks.length - 1)] ?? building.weeks[0];
+  const week = weeks[Math.min(weekIndex, weeks.length - 1)] ?? weeks[0];
   const song = week.show ? soundtrack[week.show] : null;
   const streetAddress = `${building.address || building.current_name}, New York, NY`;
   const streetViewUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(streetAddress)}`;
@@ -306,7 +434,7 @@ export default function Room() {
 
   const playStats = (() => {
     const stats = new Map<string, Omit<PlayStat, "color">>();
-    building.weeks.forEach((record, index) => {
+    weeks.forEach((record, index) => {
       if (!record.show) {
         return;
       }
@@ -318,6 +446,7 @@ export default function Room() {
         return;
       }
       stats.set(record.show, {
+        id: productionIdFor(building.building_id, record.show),
         name: record.show,
         weeks: 1,
         performances: record.performances ?? 0,
@@ -333,9 +462,10 @@ export default function Room() {
   })();
 
   const playColors = new Map(playStats.map((stat) => [stat.name, stat.color]));
+  const selectedProduction = selectedProductionId ? productionsById.get(selectedProductionId) ?? null : null;
   const heatmapYears = (() => {
     const years = new Map<string, Array<{ record: Week; index: number }>>();
-    building.weeks.forEach((record, index) => {
+    weeks.forEach((record, index) => {
       const year = record.week_ending.slice(0, 4);
       const current = years.get(year) ?? [];
       current.push({ record, index });
@@ -343,11 +473,13 @@ export default function Room() {
     });
     return [...years.entries()].map(([year, cells]) => ({ year, cells }));
   })();
-  const capacityWeeks = building.weeks.filter((record) => record.capacity_pct != null);
+  const capacityWeeks = weeks.filter((record) => record.capacity_pct != null);
   const averageCapacity = capacityWeeks.length
     ? capacityWeeks.reduce((total, record) => total + (record.capacity_pct ?? 0), 0) / capacityWeeks.length
     : null;
-  const totalPerformances = building.weeks.reduce((total, record) => total + (record.performances ?? 0), 0);
+  const totalPerformances = weeks.reduce((total, record) => total + (record.performances ?? 0), 0);
+  const activeWeeks = building.active_weeks ?? weeks.filter((record) => record.show != null).length;
+  const darkWeeks = building.dark_weeks ?? weeks.length - activeWeeks;
 
   const bounds = (() => {
     if (!hasGeometry) {
@@ -397,6 +529,7 @@ export default function Room() {
 
   function selectBuilding(nextBuilding: Building) {
     setPlaying(false);
+    setSelectedProductionId(null);
     setWeekIndex(nextBuilding.initial_index ?? 0);
     setHoveredSeat(null);
     setSelectedId(nextBuilding.building_id);
@@ -413,10 +546,10 @@ export default function Room() {
       return;
     }
     const timer = window.setInterval(() => {
-      setWeekIndex((current) => (current >= building.weeks.length - 1 ? 0 : current + 1));
+      setWeekIndex((current) => (current >= weeks.length - 1 ? 0 : current + 1));
     }, 125);
     return () => window.clearInterval(timer);
-  }, [building.weeks.length, playing, selectedId]);
+  }, [playing, selectedId, weeks.length]);
 
   useEffect(() => {
     if (!mapOpen && !heatmapOpen) {
@@ -426,6 +559,7 @@ export default function Room() {
       if (event.key === "Escape") {
         setMapOpen(false);
         setHeatmapOpen(false);
+        setSelectedProductionId(null);
       }
     };
     window.addEventListener("keydown", closeOnEscape);
@@ -525,11 +659,11 @@ export default function Room() {
                 <p className="eyebrow">{building.current_name} / weekly archive</p>
                 <h2 id="occupancy-title">Attendance heatmap</h2>
               </div>
-              <button type="button" className="heatmap-close" onClick={() => setHeatmapOpen(false)} aria-label="Close attendance heatmap" title="Close attendance heatmap">×</button>
+              <button type="button" className="heatmap-close" onClick={() => { setHeatmapOpen(false); setSelectedProductionId(null); }} aria-label="Close attendance heatmap" title="Close attendance heatmap">×</button>
             </div>
             <div className="heatmap-summary">
               <div><span>Productions</span><strong>{playStats.length}</strong></div>
-              <div><span>Recorded weeks</span><strong>{number.format(building.weeks.length)}</strong></div>
+              <div><span>Recorded weeks</span><strong>{number.format(weeks.length)}</strong></div>
               <div><span>Mean occupancy</span><strong>{averageCapacity == null ? "dark" : pct(averageCapacity)}</strong></div>
               <div><span>Performances</span><strong>{number.format(totalPerformances)}</strong></div>
             </div>
@@ -551,11 +685,7 @@ export default function Room() {
                               key={`${record.week_ending}-${index}`}
                               type="button"
                               style={{ gridColumn: heatmapColumn(record.week_ending), "--heat-fill": rgbaFromHex(playColor, alpha), "--heat-stroke": playColor } as CSSProperties}
-                              onClick={() => {
-                                setWeekIndex(index);
-                                setHeatmapOpen(false);
-                                setActiveView("room");
-                              }}
+                              onClick={() => setWeekIndex(index)}
                               aria-label={label}
                               aria-pressed={index === weekIndex}
                               title={label}
@@ -576,9 +706,7 @@ export default function Room() {
                       className="play-legend-item"
                       key={stat.name}
                       onClick={() => {
-                        setWeekIndex(stat.firstIndex);
-                        setHeatmapOpen(false);
-                        setActiveView("room");
+                        setSelectedProductionId(stat.id);
                       }}
                       title={`${stat.name}: ${stat.weeks} weeks, ${stat.performances} performances`}
                     >
@@ -590,6 +718,19 @@ export default function Room() {
                 </div>
               </div>
             </div>
+            {selectedProduction ? (
+              <ProductionDetail
+                production={selectedProduction}
+                color={playColors.get(selectedProduction.title) ?? playPalette[0]}
+                onClose={() => setSelectedProductionId(null)}
+                onViewArchive={() => {
+                  setWeekIndex(selectedProduction.week_indices[0] ?? 0);
+                  setSelectedProductionId(null);
+                  setHeatmapOpen(false);
+                  setActiveView("show");
+                }}
+              />
+            ) : null}
             <div className="heatmap-panel-footer"><span>Each square is one week</span><span>Color intensity = occupancy / accent = play</span></div>
           </div>
         </section>
@@ -648,7 +789,7 @@ export default function Room() {
           <p className="eyebrow">Selected building</p>
           <h2 id="room-title">{building.current_name}</h2>
           <p className="room-subhead">
-            {building.address || "New York, NY"}. {building.extracted_seat_count ? `${number.format(building.extracted_seat_count)} extracted seats` : "No proscenium seat geometry"}, with {number.format(building.active_weeks ?? 0)} active weeks and {number.format(building.dark_weeks ?? 0)} dark weeks in the archive.
+            {building.address || "New York, NY"}. {building.extracted_seat_count ? `${number.format(building.extracted_seat_count)} extracted seats` : "No proscenium seat geometry"}, with {number.format(activeWeeks)} active weeks and {number.format(darkWeeks)} dark weeks in the archive.
           </p>
         </div>
         <div className="room-heading-actions">
@@ -749,7 +890,7 @@ export default function Room() {
             id="week-scrubber"
             type="range"
             min="0"
-            max={building.weeks.length - 1}
+            max={weeks.length - 1}
             value={weekIndex}
             onChange={(event) => setWeekIndex(Number(event.target.value))}
             aria-describedby="week-context"

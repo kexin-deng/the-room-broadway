@@ -799,6 +799,7 @@ h3 {
 }
 
 .occupancy-panel {
+  position: relative;
   width: min(1180px, 100%);
   height: min(790px, calc(100svh - 36px));
   display: grid;
@@ -810,6 +811,191 @@ h3 {
   background: #181513;
   color: var(--foreground);
   box-shadow: 0 26px 80px rgba(0, 0, 0, 0.46);
+}
+
+.production-detail {
+  position: absolute;
+  z-index: 4;
+  top: 18px;
+  right: 18px;
+  bottom: 18px;
+  width: min(410px, 39%);
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid rgba(217, 164, 65, 0.72);
+  background: #1c1815;
+  box-shadow: -16px 0 42px rgba(0, 0, 0, 0.28);
+}
+
+.production-detail-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.production-detail-heading .eyebrow {
+  margin: 2px 0 0;
+  color: var(--brass);
+}
+
+.production-detail-close {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid rgba(246, 239, 226, 0.22);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.production-detail-close:hover {
+  background: var(--foreground);
+  color: var(--ink);
+}
+
+.production-art {
+  min-height: 174px;
+  display: grid;
+  align-content: end;
+  gap: 4px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--production-color) 70%, white 10%);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--production-color) 92%, black 8%), #0b0a09 78%),
+    var(--production-color);
+}
+
+.production-art strong {
+  color: rgba(246, 239, 226, 0.9);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 4.3rem;
+  font-weight: 400;
+  line-height: 0.8;
+}
+
+.production-art span {
+  color: rgba(246, 239, 226, 0.68);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.production-detail-title {
+  display: grid;
+  gap: 5px;
+}
+
+.production-detail-title h3 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.6vw, 2.2rem);
+  line-height: 1.02;
+}
+
+.production-detail-title p,
+.production-detail-copy,
+.production-soundtrack-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.42;
+}
+
+.production-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.production-stat-grid > div {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid rgba(246, 239, 226, 0.12);
+  background: rgba(246, 239, 226, 0.045);
+}
+
+.production-stat-grid span,
+.production-section-label {
+  color: var(--muted);
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.production-stat-grid strong {
+  color: var(--foreground);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.production-runs,
+.production-soundtrack {
+  display: grid;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(246, 239, 226, 0.1);
+}
+
+.production-run {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 2px 8px;
+  align-items: baseline;
+}
+
+.production-run > span {
+  grid-row: span 2;
+  color: var(--brass);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.62rem;
+}
+
+.production-run strong {
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.production-run small {
+  color: var(--muted);
+  font-size: 0.62rem;
+}
+
+.production-soundtrack > strong {
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.production-player {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgba(246, 239, 226, 0.14);
+  background: #050505;
+}
+
+.production-player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.production-detail-actions {
+  display: grid;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.production-detail-actions .primary-link,
+.production-detail-actions .secondary-link {
+  justify-content: space-between;
+  width: 100%;
 }
 
 .heatmap-panel-heading,
@@ -1792,6 +1978,18 @@ input[type="range"]::-moz-range-thumb {
     height: calc(100svh - 16px);
     gap: 8px;
     padding: 10px;
+  }
+
+  .production-detail {
+    top: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: calc(100% - 20px);
+    padding: 12px;
+  }
+
+  .production-art {
+    min-height: 132px;
   }
 
   .heatmap-panel-heading h2 {

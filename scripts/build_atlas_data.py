@@ -34,6 +34,7 @@ NAME_ALIASES = {
     "booth": ["Booth Theatre"],
     "broadhurst": ["Broadhurst Theatre"],
     "broadway": ["Broadway Theatre"],
+    "circle-in-the-square": ["Circle in the Square Theatre"],
     "ethel-barrymore": ["Ethel Barrymore Theatre"],
     "eugene-oneill": ["Eugene O'Neill Theatre"],
     "gershwin": ["Gershwin Theatre"],

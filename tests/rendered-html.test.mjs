@@ -50,18 +50,22 @@ test("server-renders the Broadway atlas", async () => {
 });
 
 test("keeps all current Broadway rooms and sources wired", async () => {
-  const [css, page, layout, room, soundtrackData, atlasData, manifest] = await Promise.all([
+  const [css, page, layout, room, soundtrackData, atlasData, productionData, weeklyOverridesData, manifest] = await Promise.all([
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/Room.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/data/show-songs.json", import.meta.url), "utf8"),
     readFile(new URL("../app/data/broadway-atlas.json", import.meta.url), "utf8"),
+    readFile(new URL("../app/data/broadway-productions.json", import.meta.url), "utf8"),
+    readFile(new URL("../app/data/broadway-weekly-overrides.json", import.meta.url), "utf8"),
     readFile(new URL("../data/seating_manifest.json", import.meta.url), "utf8"),
   ]);
 
   const soundtrack = JSON.parse(soundtrackData);
   const atlas = JSON.parse(atlasData);
+  const productions = JSON.parse(productionData);
+  const weeklyOverrides = JSON.parse(weeklyOverridesData);
   const seatingManifest = JSON.parse(manifest);
   const lyceum = atlas.buildings.find((building) => building.building_id === "lyceum");
   const lyric = atlas.buildings.find((building) => building.building_id === "lyric");
@@ -70,6 +74,12 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.equal(atlas.metadata.building_count, 41);
   assert.equal(atlas.buildings.length, 41);
   assert.equal(seatingManifest.length, 41);
+  assert.equal(productions.metadata.theatre_count, 41);
+  assert.ok(productions.metadata.production_count >= 1200);
+  assert.equal(productions.theatre_production_ids.lyceum.length, 51);
+  assert.ok(productions.productions.some((production) => production.theatre_id === "lyceum" && production.title === "As Is"));
+  assert.equal(productions.theatre_production_ids["circle-in-the-square"].length, 47);
+  assert.equal(weeklyOverrides["circle-in-the-square"].weeks.length, 1813);
   assert.equal(soundtrack.Wicked.song, "Defying Gravity");
   assert.equal(soundtrack.Wicked.videoId, "Yf9Bt5WFZKs");
   assert.equal(soundtrack["The Phantom of the Opera"].song, "The Music of the Night");
@@ -113,6 +123,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(room, /Attendance heatmap/);
   assert.match(room, /Productions/);
   assert.match(room, /playStats/);
+  assert.match(room, /ProductionDetail/);
+  assert.match(room, /broadway-productions/);
 
   await assert.rejects(access(new URL("app/_sites-preview", templateRoot)));
 });
