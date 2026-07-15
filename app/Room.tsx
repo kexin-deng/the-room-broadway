@@ -101,8 +101,13 @@ type ShowSong = {
   song: string;
   query: string;
   artist?: string;
+  album?: string;
   videoId?: string;
   spotifyTrackId?: string;
+  applePreviewUrl?: string;
+  appleTrackUrl?: string;
+  artworkUrl?: string;
+  trackSeconds?: number;
   recordingNote?: string;
 };
 
@@ -124,6 +129,10 @@ type ProductionRecord = {
     mean_capacity_pct: number | null;
     mean_avg_ticket_price: number | null;
     peak_capacity_pct: number | null;
+    peak_gross: number | null;
+    peak_gross_week: string | null;
+    peak_attendance: number | null;
+    peak_attendance_week: string | null;
   };
   runs: Array<{
     start: string;
@@ -350,6 +359,45 @@ function musicEmbedType(song: ShowSong | null | undefined) {
   return song?.spotifyTrackId ? "spotify" : "youtube";
 }
 
+function hasAudioPreview(song: ShowSong | null | undefined) {
+  return Boolean(song?.applePreviewUrl);
+}
+
+function ListeningPlayer({ song, showTitle }: { song: ShowSong; showTitle: string }) {
+  if (hasAudioPreview(song)) {
+    return (
+      <div className="audio-preview-player">
+        {song.artworkUrl ? <img src={song.artworkUrl} alt={`${song.album ?? song.song} artwork`} loading="lazy" /> : null}
+        <div className="audio-preview-main">
+          <audio controls preload="metadata" controlsList="nodownload">
+            <source src={song.applePreviewUrl} type="audio/mp4" />
+            Your browser does not support audio playback.
+          </audio>
+          <span>Official Apple Music preview</span>
+          {song.album ? <small>{song.album}</small> : null}
+          {song.appleTrackUrl ? <a href={song.appleTrackUrl} target="_blank" rel="noreferrer">View recording <i aria-hidden="true">↗</i></a> : null}
+        </div>
+      </div>
+    );
+  }
+
+  const embedUrl = musicEmbedUrl(song);
+  if (!embedUrl) {
+    return null;
+  }
+
+  return (
+    <div className={`player-frame is-${musicEmbedType(song)}`}>
+      <iframe
+        src={embedUrl}
+        title={`${song.song} from ${showTitle}`}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+      />
+    </div>
+  );
+}
+
 function weeksFor(building: Building) {
   return weeklyOverrides[building.building_id]?.weeks ?? building.weeks;
 }
@@ -371,8 +419,6 @@ function ProductionDetail({
   const song = production.soundtrack ?? soundtrack[production.title] ?? null;
   const theatreMedia = ibdbTheatreMedia[production.theatre_id];
   const productionMedia = ibdbProductionMedia[production.id];
-  const embedUrl = musicEmbedUrl(song);
-  const embedType = musicEmbedType(song);
 
   return (
     <aside className="production-detail" aria-label={`${production.title} production detail`}>
@@ -406,6 +452,8 @@ function ProductionDetail({
         <div><span>Performances</span><strong>{number.format(production.stats.performances)}</strong></div>
         <div><span>Mean occupancy</span><strong>{pct(production.stats.mean_capacity_pct)}</strong></div>
         <div><span>Gross archive</span><strong>{currency.format(production.stats.gross)}</strong></div>
+        <div><span>Peak gross</span><strong>{production.stats.peak_gross == null ? "dark" : currency.format(production.stats.peak_gross)}</strong></div>
+        <div><span>Peak attendance</span><strong>{production.stats.peak_attendance == null ? "dark" : number.format(production.stats.peak_attendance)}</strong></div>
       </div>
       <p className="production-detail-copy">
         This production is organized from the weekly Broadway grosses archive. The colored weeks at left show its recorded run inside {production.theatre_name}; gaps remain dark when the archive has no row for the title.
@@ -431,18 +479,8 @@ function ProductionDetail({
         <div className="production-soundtrack">
           <div className="production-section-label">Listening room</div>
           <strong>{song.song}{song.artist ? ` - ${song.artist}` : ""}</strong>
-          {embedUrl ? (
-            <div className={`production-player is-${embedType}`}>
-              <iframe
-                src={embedUrl}
-                title={`${song.song} from ${production.title}`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-              />
-            </div>
-          ) : (
-            <span className="production-soundtrack-note">A representative recording is indexed; a verified embedded source is not curated yet.</span>
-          )}
+          <ListeningPlayer song={song} showTitle={production.title} />
+          {!hasAudioPreview(song) && !musicEmbedUrl(song) ? <span className="production-soundtrack-note">A representative recording is indexed; a verified embedded source is not curated yet.</span> : null}
           {song.recordingNote ? <span className="production-soundtrack-note">{song.recordingNote}</span> : null}
         </div>
       ) : null}
@@ -484,8 +522,6 @@ export default function Room() {
   const streetAddress = `${building.address || building.current_name}, New York, NY`;
   const streetViewUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(streetAddress)}`;
   const archivesUrl = `https://www.google.com/search/?q=${encodeURIComponent(`${building.current_name} ${building.address || "New York"} NYC tax photo`)}`;
-  const embedUrl = musicEmbedUrl(song);
-  const embedType = musicEmbedType(song);
   const isDark = week.capacity_pct == null;
   const renderedCapacity = week.capacity_pct == null ? 0 : Math.min(1, week.capacity_pct);
   const litSeats = Math.round(renderedCapacity * building.seats.length);
@@ -1092,16 +1128,8 @@ export default function Room() {
                   <strong>{song.song}</strong>
                   <small>{song.artist ?? "Representative song from this production"}</small>
                 </div>
-                {embedUrl ? (
-                  <div className={`player-frame is-${embedType}`}>
-                    <iframe
-                      key={embedUrl}
-                      src={embedUrl}
-                      title={`${song.song} from ${week.show}`}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                    />
-                  </div>
+                {hasAudioPreview(song) || musicEmbedUrl(song) ? (
+                  <ListeningPlayer song={song} showTitle={week.show ?? "this production"} />
                 ) : (
                   <div className="player-empty">
                     <span>Listening source</span>
@@ -1128,31 +1156,51 @@ export default function Room() {
               <div><span>Mean occupancy</span><strong>{weeklyProduction ? pct(weeklyProduction.stats.mean_capacity_pct) : pct(week.capacity_pct)}</strong></div>
               <div><span>Mean ticket</span><strong>{weeklyProduction?.stats.mean_avg_ticket_price == null ? "dark" : currency.format(weeklyProduction.stats.mean_avg_ticket_price)}</strong></div>
             </div>
-            {productionFeature ? (
+            {weeklyProduction ? (
               <section className="show-production-file" aria-label={`${week.show} production file`}>
                 <div className="show-file-heading">
-                  <span>Verified production file</span>
-                  <a href={productionFeature.productionUrl} target="_blank" rel="noreferrer" title={`Open ${week.show} in IBDB`}>IBDB source <i aria-hidden="true">↗</i></a>
+                  <span>Production archive</span>
+                  <a href={weeklyProduction.sources.weekly_archive} target="_blank" rel="noreferrer" title={`Open weekly gross data for ${week.show}`}>Weekly source <i aria-hidden="true">↗</i></a>
                 </div>
-                <p className="show-file-classification">{productionFeature.classification}</p>
+                <p className="show-file-classification">Observed weekly Broadway record, grouped by title within {building.current_name}.</p>
                 <div className="show-file-grid">
-                  <div><span>Official run</span><strong>{formatDate(productionFeature.officialOpening)} - {formatDate(productionFeature.officialClosing)}</strong></div>
-                  <div><span>Official performances</span><strong>{number.format(productionFeature.officialPerformances)}</strong></div>
-                  {productionFeature.featuredArtist ? <div><span>Featured artist</span><strong>{productionFeature.featuredArtist}</strong></div> : null}
+                  <div><span>Recorded run</span><strong>{formatDate(weeklyProduction.stats.first_week)} - {formatDate(weeklyProduction.stats.last_week)}</strong></div>
+                  <div><span>Archive gross</span><strong>{currency.format(weeklyProduction.stats.gross)}</strong></div>
+                  <div><span>Peak gross</span><strong>{weeklyProduction.stats.peak_gross == null ? "dark" : `${currency.format(weeklyProduction.stats.peak_gross)} / ${formatDate(weeklyProduction.stats.peak_gross_week)}`}</strong></div>
+                  <div><span>Peak attendance</span><strong>{weeklyProduction.stats.peak_attendance == null ? "dark" : `${number.format(weeklyProduction.stats.peak_attendance)} / ${formatDate(weeklyProduction.stats.peak_attendance_week)}`}</strong></div>
                 </div>
                 <div className="show-file-list">
-                  {productionFeature.credits.map((credit) => <p key={credit.label}><span>{credit.label}</span><strong>{credit.value}</strong></p>)}
+                  <p><span>Recorded rooms</span><strong>{weeklyProduction.historical_theatre_names.join(" / ") || building.current_name}</strong></p>
+                  <p><span>Recorded performances</span><strong>{number.format(weeklyProduction.stats.performances)}</strong></p>
+                  <p><span>Peak occupancy</span><strong>{pct(weeklyProduction.stats.peak_capacity_pct)}</strong></p>
                 </div>
-                <div className="show-file-songbook">
-                  <span>Songbook includes</span>
-                  <p>{productionFeature.songs.join(" / ")}</p>
-                </div>
-                <div className="show-file-awards">
-                  {productionFeature.awards.map((award) => <span key={award}>{award}</span>)}
-                </div>
+                {productionFeature ? (
+                  <div className="show-verified-file">
+                    <div className="show-file-heading">
+                      <span>Verified production file</span>
+                      <a href={productionFeature.productionUrl} target="_blank" rel="noreferrer" title={`Open ${week.show} in IBDB`}>IBDB source <i aria-hidden="true">↗</i></a>
+                    </div>
+                    <p className="show-file-classification">{productionFeature.classification}</p>
+                    <div className="show-file-grid">
+                      <div><span>Official run</span><strong>{formatDate(productionFeature.officialOpening)} - {formatDate(productionFeature.officialClosing)}</strong></div>
+                      <div><span>Official performances</span><strong>{number.format(productionFeature.officialPerformances)}</strong></div>
+                      {productionFeature.featuredArtist ? <div><span>Featured artist</span><strong>{productionFeature.featuredArtist}</strong></div> : null}
+                    </div>
+                    <div className="show-file-list">
+                      {productionFeature.credits.map((credit) => <p key={credit.label}><span>{credit.label}</span><strong>{credit.value}</strong></p>)}
+                    </div>
+                    <div className="show-file-songbook">
+                      <span>Songbook includes</span>
+                      <p>{productionFeature.songs.join(" / ")}</p>
+                    </div>
+                    <div className="show-file-awards">
+                      {productionFeature.awards.map((award) => <span key={award}>{award}</span>)}
+                    </div>
+                  </div>
+                ) : null}
               </section>
             ) : (
-              <p className="show-footnote">The weekly gross archive supplies the title, theatre, attendance, ticket price, capacity, and performance count for this record. More production metadata appears as it is checked against a specific source.</p>
+              <p className="show-footnote">No production was recorded for this theatre in this week.</p>
             )}
           </div>
         </div>

@@ -93,6 +93,9 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.ok(soundtrack["The Phantom of the Opera"].videoId);
   assert.equal(soundtrack["Liza's at the Palace...."].song, "Maybe This Time");
   assert.equal(soundtrack["Liza's at the Palace...."].spotifyTrackId, "2Oam4p5G5GfyzLLBuMTJty");
+  assert.ok(Object.values(soundtrack).filter((song) => song.applePreviewUrl).length >= 39);
+  assert.ok(productions.productions.every((production) => Object.hasOwn(production.stats, "peak_gross")));
+  assert.ok(productions.productions.every((production) => Object.hasOwn(production.stats, "peak_attendance")));
   assert.ok(atlas.metadata.ready_count >= 15);
   assert.equal(lyceum.current_name, "Lyceum Theatre");
   assert.ok(lyceum.weeks.length >= 1800);
@@ -123,6 +126,7 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(css, /\.player-frame/);
   assert.match(css, /\.show-production-file/);
   assert.match(css, /\.show-sound/);
+  assert.match(css, /\.audio-preview-player/);
   assert.match(css, /\.seat-map/);
   assert.match(css, /\.week-ticks/);
   assert.match(room, /youtube-nocookie\.com\/embed/);
@@ -142,6 +146,7 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(room, /ibdb-production-media/);
   assert.match(room, /production-featured-details/);
   assert.match(room, /open\.spotify\.com\/embed\/track/);
+  assert.match(room, /Official Apple Music preview/);
   assert.match(productionFeaturedDetails, /palace--liza-s-at-the-palace/);
   assert.match(productionFeaturedDetails, /2009 Tony Award/);
   assert.match(room, /Production image: IBDB record/);

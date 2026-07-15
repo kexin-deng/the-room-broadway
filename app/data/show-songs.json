@@ -1,48 +1,427 @@
 {
-  "The Phantom of the Opera": {"song": "The Music of the Night", "query": "The Phantom of the Opera The Music of the Night original cast recording", "videoId": "KFGc_sYMi9M"},
-  "Liza's at the Palace....": {"song": "Maybe This Time", "query": "Liza Minnelli Liza's at the Palace Maybe This Time", "artist": "Liza Minnelli", "spotifyTrackId": "2Oam4p5G5GfyzLLBuMTJty", "recordingNote": "Spotify recording by Liza Minnelli from Cabaret (1972). The song is in the 2008 Palace production's listed songbook; this is not a capture of the 2008 engagement."},
-  "Chicago": {"song": "All That Jazz", "query": "Chicago Broadway All That Jazz original cast recording"},
-  "The Lion King": {"song": "Circle of Life", "query": "The Lion King Broadway Circle of Life cast recording", "videoId": "wgSLxl1oAwA"},
-  "Les Miserables": {"song": "I Dreamed a Dream", "query": "Les Miserables I Dreamed a Dream original cast recording"},
-  "Cats": {"song": "Memory", "query": "Cats Broadway Memory original cast recording"},
-  "Wicked": {"song": "Defying Gravity", "query": "Wicked Defying Gravity original Broadway cast recording", "videoId": "Yf9Bt5WFZKs"},
-  "Mamma Mia!": {"song": "Dancing Queen", "query": "Mamma Mia Broadway Dancing Queen cast recording"},
-  "Rent": {"song": "Seasons of Love", "query": "Rent Broadway Seasons of Love original cast recording", "videoId": "1xGUTW3C3gE"},
-  "Beauty and the Beast": {"song": "Be Our Guest", "query": "Beauty and the Beast Broadway Be Our Guest cast recording"},
-  "Jersey Boys": {"song": "Can't Take My Eyes off You", "query": "Jersey Boys Broadway Can't Take My Eyes off You cast recording"},
-  "Miss Saigon": {"song": "The Movie in My Mind", "query": "Miss Saigon Broadway The Movie in My Mind cast recording"},
-  "The Book of Mormon": {"song": "Hello!", "query": "The Book of Mormon Broadway Hello original cast recording"},
-  "Cabaret": {"song": "Maybe This Time", "query": "Cabaret Broadway Maybe This Time cast recording"},
-  "42nd Street": {"song": "42nd Street", "query": "42nd Street Broadway 42nd Street cast recording"},
-  "A Chorus Line": {"song": "One", "query": "A Chorus Line Broadway One cast recording"},
-  "Hairspray": {"song": "You Can't Stop the Beat", "query": "Hairspray Broadway You Can't Stop the Beat cast recording"},
-  "Mary Poppins": {"song": "Supercalifragilisticexpialidocious", "query": "Mary Poppins Broadway Supercalifragilisticexpialidocious cast recording"},
-  "Avenue Q": {"song": "Everyone's a Little Bit Racist", "query": "Avenue Q Broadway Everyone's a Little Bit Racist cast recording"},
-  "Kinky Boots": {"song": "Just Be", "query": "Kinky Boots Broadway Just Be cast recording"},
-  "The Producers": {"song": "Springtime for Hitler", "query": "The Producers Broadway Springtime for Hitler cast recording"},
-  "Aladdin": {"song": "Friend Like Me", "query": "Aladdin Broadway Friend Like Me cast recording"},
-  "Beautiful: The Carole King Musical": {"song": "(You Make Me Feel Like) A Natural Woman", "query": "Beautiful The Carole King Musical Natural Woman cast recording"},
-  "Rock of Ages": {"song": "Don't Stop Believin'", "query": "Rock of Ages Broadway Don't Stop Believin cast recording"},
-  "Grease": {"song": "Summer Nights", "query": "Grease Broadway Summer Nights cast recording"},
-  "Hamilton": {"song": "My Shot", "query": "Hamilton Broadway My Shot original cast recording"},
-  "Aida": {"song": "Written in the Stars", "query": "Aida Broadway Written in the Stars cast recording"},
-  "La Cage aux Folles": {"song": "I Am What I Am", "query": "La Cage aux Folles Broadway I Am What I Am cast recording"},
-  "Crazy for You": {"song": "Someone to Watch Over Me", "query": "Crazy for You Broadway Someone to Watch Over Me cast recording"},
-  "Jekyll & Hyde": {"song": "This Is the Moment", "query": "Jekyll and Hyde Broadway This Is the Moment cast recording"},
-  "Spamalot": {"song": "Always Look on the Bright Side of Life", "query": "Spamalot Broadway Always Look on the Bright Side of Life cast recording"},
-  "Matilda The Musical": {"song": "When I Grow Up", "query": "Matilda The Musical Broadway When I Grow Up cast recording"},
-  "Waitress": {"song": "She Used to Be Mine", "query": "Waitress Broadway She Used to Be Mine cast recording"},
-  "The Color Purple": {"song": "I'm Here", "query": "The Color Purple Broadway I'm Here cast recording"},
-  "Dear Evan Hansen": {"song": "Waving Through a Window", "query": "Dear Evan Hansen Broadway Waving Through a Window cast recording"},
-  "Billy Elliot: The Musical": {"song": "Electricity", "query": "Billy Elliot Broadway Electricity cast recording"},
-  "Once": {"song": "Falling Slowly", "query": "Once Broadway Falling Slowly cast recording"},
-  "Newsies": {"song": "Seize the Day", "query": "Newsies Broadway Seize the Day cast recording"},
-  "Ragtime": {"song": "Wheels of a Dream", "query": "Ragtime Broadway Wheels of a Dream cast recording"},
-  "In the Heights": {"song": "96,000", "query": "In the Heights Broadway 96000 cast recording"},
-  "Memphis": {"song": "Steal Your Rock 'n' Roll", "query": "Memphis Broadway Steal Your Rock and Roll cast recording"},
-  "Sunset Boulevard": {"song": "As If We Never Said Goodbye", "query": "Sunset Boulevard Broadway As If We Never Said Goodbye cast recording"},
-  "South Pacific": {"song": "Some Enchanted Evening", "query": "South Pacific Broadway Some Enchanted Evening cast recording"},
-  "Guys and Dolls": {"song": "Luck Be a Lady", "query": "Guys and Dolls Broadway Luck Be a Lady cast recording"},
-  "The King and I": {"song": "Getting to Know You", "query": "The King and I Broadway Getting to Know You cast recording"},
-  "Once on This Island": {"song": "Forever Yours", "query": "Once on This Island Broadway Forever Yours cast recording"}
+  "The Phantom of the Opera": {
+    "song": "The Music of the Night",
+    "query": "The Phantom of the Opera The Music of the Night original cast recording",
+    "videoId": "KFGc_sYMi9M"
+  },
+  "Liza's at the Palace....": {
+    "song": "Maybe This Time",
+    "query": "Liza Minnelli Liza's at the Palace Maybe This Time",
+    "artist": "Liza Minnelli",
+    "spotifyTrackId": "2Oam4p5G5GfyzLLBuMTJty",
+    "recordingNote": "Spotify recording by Liza Minnelli from Cabaret (1972). The song is in the 2008 Palace production's listed songbook; this is not a capture of the 2008 engagement."
+  },
+  "Chicago": {
+    "song": "All That Jazz",
+    "query": "Chicago Broadway All That Jazz original cast recording",
+    "artist": "Chita Rivera & Chicago Ensemble",
+    "album": "Chicago: A Musical Vaudeville (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/f4/04/51/f404511b-76b9-ef32-5b04-2342f89a04e1/mzaf_15693044319838416622.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/all-that-jazz/254590593?i=254590804&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ce/1e/11/ce1e11b2-803d-c2a7-a003-d50e7d6ff535/mzi.qtavgbux.jpg/600x600bb.jpg",
+    "trackSeconds": 193
+  },
+  "The Lion King": {
+    "song": "Circle of Life",
+    "query": "The Lion King Broadway Circle of Life cast recording",
+    "videoId": "wgSLxl1oAwA"
+  },
+  "Les Miserables": {
+    "song": "I Dreamed a Dream",
+    "query": "Les Miserables I Dreamed a Dream original cast recording",
+    "artist": "Randy Graff",
+    "album": "Les Miserables - Highlights (Original Broadway Cast Recording 1987)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/b3/0d/8f/b30d8fe9-c53a-ceef-8c82-ab0824ea75e3/mzaf_5912618935094812458.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/i-dreamed-a-dream/1427785134?i=1427785842&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/14/92/ab/1492abc4-e11f-663b-a4a0-c94f2594f643/00602567831129.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 254
+  },
+  "Cats": {
+    "song": "Memory",
+    "query": "Cats Broadway Memory original cast recording",
+    "artist": "Betty Buckley",
+    "album": "Cats (Original 1983 Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b9/4e/3c/b94e3c83-34d3-b37c-8ca1-e873c2ad88fa/mzaf_6273587308286726178.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/memory/1843487706?i=1843488076&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/90/60/fd/9060fd5d-81ab-cacd-ee79-8b0cce38a14e/602557802054.jpg/600x600bb.jpg",
+    "trackSeconds": 321
+  },
+  "Wicked": {
+    "song": "Defying Gravity",
+    "query": "Wicked Defying Gravity original Broadway cast recording",
+    "videoId": "Yf9Bt5WFZKs"
+  },
+  "Mamma Mia!": {
+    "song": "Dancing Queen",
+    "query": "Mamma Mia Broadway Dancing Queen cast recording",
+    "artist": "Jenny Galloway, Louise Plowright & Siobhan McCarthy",
+    "album": "Mamma Mia! (Original Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/ce/6f/40/ce6f40af-3b05-53d9-d3b5-052334e68efe/mzaf_11735666284731826664.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/dancing-queen/1440918663?i=1440919253&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d3/bd/6d/d3bd6d1c-ff8f-787f-58ca-aea779c5813c/00731454311526.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 223
+  },
+  "Rent": {
+    "song": "Seasons of Love",
+    "query": "Rent Broadway Seasons of Love original cast recording",
+    "videoId": "1xGUTW3C3gE"
+  },
+  "Beauty and the Beast": {
+    "song": "Be Our Guest",
+    "query": "Beauty and the Beast Broadway Be Our Guest cast recording",
+    "artist": "Gary Beach, Beth Fowler, Heath Lamberts, Barbara Marineau, Brian Press, Stacey Logan & Broadway Cast of Beauty and the Beast",
+    "album": "Beauty and the Beast: The Broadway Musical (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/9b/85/df/9b85dfe1-661b-f346-e3ff-bc47c3004a1b/mzaf_7351626718057289406.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/be-our-guest/1440778057?i=1440778349&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/95/12/89/9512895a-23b0-d34a-a18b-2761d7876639/00050086086177.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 415
+  },
+  "Jersey Boys": {
+    "song": "Can't Take My Eyes off You",
+    "query": "Jersey Boys Broadway Can't Take My Eyes off You cast recording",
+    "artist": "John Lloyd Young",
+    "album": "Jersey Boys (Music From the Motion Picture and Broadway Musical)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/35/75/55/357555da-2633-eb43-1465-1f6d14e16b1d/mzaf_17146665675514573468.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/cant-take-my-eyes-off-you/885814126?i=885814205&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/9a/31/4c/9a314cef-05ec-4dc8-8036-87a230977e56/603497899869.jpg/600x600bb.jpg",
+    "trackSeconds": 204
+  },
+  "Miss Saigon": {
+    "song": "The Movie in My Mind",
+    "query": "Miss Saigon Broadway The Movie in My Mind cast recording",
+    "artist": "Original London Cast Of Miss Saigon",
+    "album": "Miss Saigon (Original London Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/e2/bf/46/e2bf46c6-e1e7-9b24-70fd-d068c5f5ed93/mzaf_5492170473114554917.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/the-movie-in-my-mind/1440831170?i=1440831180&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/50/27/f6/5027f65c-3701-8f5b-10d7-bfe9ffedd6b7/00602547876676.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 279
+  },
+  "The Book of Mormon": {
+    "song": "Hello!",
+    "query": "The Book of Mormon Broadway Hello original cast recording",
+    "artist": "Andrew Rannells, Josh Gad, Rory O'Malley, Kevin Duda, Clark Johnsen, Justin Bohon, Brian Sears, Scott Barnhardt, Benjamin Schrader, Lewis Cleale & Jason Michael Snow",
+    "album": "The Book of Mormon (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/38/3e/48/383e484b-d453-fa7c-3d79-06c5ea73f0f1/mzaf_1894164507380102910.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/hello/1270791564?i=1270791567&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/54/94/4e/54944ef2-c643-75c5-0adb-a1ab99f49a54/791558944839.jpg/600x600bb.jpg",
+    "trackSeconds": 172
+  },
+  "Cabaret": {
+    "song": "Maybe This Time",
+    "query": "Cabaret Broadway Maybe This Time cast recording",
+    "artist": "Natasha Richardson",
+    "album": "Cabaret: The New Broadway Cast Recording",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/dc/69/b2/dc69b2f7-4cb4-dd86-9ee8-e2c77066dc40/mzaf_17709168841687305091.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/maybe-this-time/254805283?i=254806906&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Features/c9/79/ef/dj.ulbnybzs.jpg/600x600bb.jpg",
+    "trackSeconds": 180
+  },
+  "42nd Street": {
+    "song": "42nd Street",
+    "query": "42nd Street Broadway 42nd Street cast recording",
+    "artist": "Wanda Richert, Lee Roy Reams & 42nd Street Ensemble",
+    "album": "42nd Street - Original Broadway Cast Recording",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/f1/5e/d8/f15ed837-8386-9b89-675b-aa64c06a06aa/mzaf_16568593102633836387.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/42nd-street/261143507?i=261143756&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/88/e7/2f/mzi.crstxivh.jpg/600x600bb.jpg",
+    "trackSeconds": 445
+  },
+  "A Chorus Line": {
+    "song": "One",
+    "query": "A Chorus Line Broadway One cast recording",
+    "artist": "A Chorus Line Ensemble",
+    "album": "A Chorus Line - 40th Anniversary Celebration (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/6d/56/4e/6d564e6b-76e3-fc77-0366-cdc6b4219e57/mzaf_2636976821431888333.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/one-from-a-chorus-line/1041504493?i=1041504608&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music6/v4/73/f2/1d/73f21d8b-2262-dd71-ef7d-4cb5f2a12cab/dj.nqpjdoun.jpg/600x600bb.jpg",
+    "trackSeconds": 287
+  },
+  "Hairspray": {
+    "song": "You Can't Stop the Beat",
+    "query": "Hairspray Broadway You Can't Stop the Beat cast recording",
+    "artist": "Elijah Kelley, John Travolta, Queen Latifah, Nikki Blonsky, Zac Efron, Amanda Bynes & Motion Picture Cast of Hairspray",
+    "album": "Hairspray (Soundtrack to the Motion Picture)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e0/3e/79/e03e7950-64a6-d9da-3f4e-69fa5b11eba9/mzaf_1582407643628234036.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/you-cant-stop-the-beat/1454446817?i=1454446955&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/39/1e/9b/391e9b38-0cd4-7212-a2eb-c31aaa80e9f7/794043908927.jpg/600x600bb.jpg",
+    "trackSeconds": 325
+  },
+  "Mary Poppins": {
+    "song": "Supercalifragilisticexpialidocious",
+    "query": "Mary Poppins Broadway Supercalifragilisticexpialidocious cast recording",
+    "artist": "Julie Andrews, Dick Van Dyke & The Pearly Chorus",
+    "album": "Mary Poppins (Original Motion Picture Soundtrack)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/ba/0e/94/ba0e940d-fd0a-4857-75a1-1dca73c44fa1/mzaf_17509390194532854312.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/supercalifragilisticexpialidocious/1440796512?i=1440796668&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/67/2e/9b/672e9bf3-5683-c815-a11c-891c1ca70afe/00050086070671.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 123
+  },
+  "Avenue Q": {
+    "song": "Everyone's a Little Bit Racist",
+    "query": "Avenue Q Broadway Everyone's a Little Bit Racist cast recording"
+  },
+  "Kinky Boots": {
+    "song": "Just Be",
+    "query": "Kinky Boots Broadway Just Be cast recording"
+  },
+  "The Producers": {
+    "song": "Springtime for Hitler",
+    "query": "The Producers Broadway Springtime for Hitler cast recording",
+    "artist": "Matthew Broderick & Nathan Lane",
+    "album": "The Producers (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/e1/36/5b/e1365bd2-fad4-23bb-5c5c-363a38c056dd/mzaf_7709531541500233669.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/springtime-for-hitler-heil-myself/157360356?i=157360548&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Features/23/12/5c/dj.jkawinpu.jpg/600x600bb.jpg",
+    "trackSeconds": 502
+  },
+  "Aladdin": {
+    "song": "Friend Like Me",
+    "query": "Aladdin Broadway Friend Like Me cast recording",
+    "artist": "James Monroe Iglehart, Adam Jacobs & The Original Broadway Cast of Aladdin",
+    "album": "Aladdin (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/91/a1/6c/91a16c94-ed6b-1e8d-7546-96d6708844ce/mzaf_2708389140799677758.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/friend-like-me/1443874459?i=1443874474&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/5a/39/ab/5a39aba4-5fb7-0fc5-7fcd-00c93642ddd2/14DMGIM05378.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 452
+  },
+  "Beautiful: The Carole King Musical": {
+    "song": "(You Make Me Feel Like) A Natural Woman",
+    "query": "Beautiful The Carole King Musical Natural Woman cast recording",
+    "artist": "Jessie Mueller & Beautiful Female Ensemble",
+    "album": "Beautiful: The Carole King Musical (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ec/83/f0/ec83f0ec-15a6-64ed-9dd1-4c64e964f9bc/mzaf_5343420850077911399.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/you-make-me-feel-like-a-natural-woman/1269596470?i=1269598848&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/7f/6e/64/7f6e64f9-71ed-c744-db8e-203bb1743da0/791558948332.jpg/600x600bb.jpg",
+    "trackSeconds": 131
+  },
+  "Rock of Ages": {
+    "song": "Don't Stop Believin'",
+    "query": "Rock of Ages Broadway Don't Stop Believin cast recording",
+    "artist": "Rock of Ages Full Company",
+    "album": "Rock of Ages (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/b1/23/64/b12364a7-d2e4-72de-0e70-1041ed85176f/mzaf_1963953358933469506.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/dont-stop-believin/317696075?i=317696317&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/02/66/5b/02665b21-03c6-6c3f-958f-0e79c267130b/794043915161.jpg/600x600bb.jpg",
+    "trackSeconds": 518
+  },
+  "Grease": {
+    "song": "Summer Nights",
+    "query": "Grease Broadway Summer Nights cast recording",
+    "artist": "Max Crumm, Laura Osnes & Kimberly Grigsby",
+    "album": "Grease - New Broadway Cast Recording",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/c7/85/a6/c785a6b1-6898-01bf-afc1-1e251cf6dc67/mzaf_12614029100118208646.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/summer-nights/264542138?i=264542162&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/71/04/f6/7104f6a9-17c4-99c9-2042-5929678b96fb/mzi.celjrsdx.jpg/600x600bb.jpg",
+    "trackSeconds": 208
+  },
+  "Hamilton": {
+    "song": "My Shot",
+    "query": "Hamilton Broadway My Shot original cast recording",
+    "artist": "Lin-Manuel Miranda",
+    "album": "The Hamilton Instrumentals",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/2c/1c/ca/2c1cca66-8cb2-cd3c-70ec-03a8dbb9a783/mzaf_18378176457284092427.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/my-shot-instrumental/1253736556?i=1253736565&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music117/v4/61/05/2f/61052f6f-d4d2-bf61-1d9d-21b1b717d82b/075679897091.jpg/600x600bb.jpg",
+    "trackSeconds": 339
+  },
+  "Aida": {
+    "song": "Written in the Stars",
+    "query": "Aida Broadway Written in the Stars cast recording",
+    "artist": "Adam Pascal & Heather Headley",
+    "album": "Aida (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/b7/72/d8/b772d8d5-9605-a06b-e1ad-66e26d489c71/mzaf_7121622345301899150.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/written-in-the-stars/1440760777?i=1440761847&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/17/bf/1a/17bf1af2-8e2a-a22a-fdb5-7d81185717df/00050086067176.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 198
+  },
+  "La Cage aux Folles": {
+    "song": "I Am What I Am",
+    "query": "La Cage aux Folles Broadway I Am What I Am cast recording",
+    "artist": "Original Australian Cast of La Cage Aux Folles, Jon Ewing & La Cage Aux Folles Orchestra (Australian Cast)",
+    "album": "La Cage Aux Folles (Original Australian Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/f0/4d/93/f04d9388-ea65-9cd8-9017-b2dfa60bc806/mzaf_4442727513087411966.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/i-am-what-i-am/1697294122?i=1697294145&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/47/85/19/47851989-bbae-a764-10d1-2aeeac8327d0/196871163576.jpg/600x600bb.jpg",
+    "trackSeconds": 171
+  },
+  "Crazy for You": {
+    "song": "Someone to Watch Over Me",
+    "query": "Crazy for You Broadway Someone to Watch Over Me cast recording",
+    "artist": "Ruthie Henshall",
+    "album": "Crazy for You (Original London Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/b8/a4/42/b8a442a8-1e71-7ab7-3ea0-731149c7e6dd/mzaf_9494593157545805365.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/someone-to-watch-over-me/259881724?i=259882377&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/a5/bf/c8/mzi.kobdotbv.jpg/600x600bb.jpg",
+    "trackSeconds": 225
+  },
+  "Jekyll & Hyde": {
+    "song": "This Is the Moment",
+    "query": "Jekyll and Hyde Broadway This Is the Moment cast recording",
+    "artist": "Christiane Noll, Emily Skinner, Frank Wildhorn, John Treacy Egan, Leslie Bricusse, Linda Eder & Robert Cuccioli",
+    "album": "Jekyll & Hyde - The Musical (1997 Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/5e/ec/b5/5eecb5d5-d4b5-0772-982c-b630feb132d1/mzaf_7582021497233040998.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/this-is-the-moment/79026988?i=79026801&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0f/9e/13/0f9e1395-fc51-0f8c-dfae-687aa15c780f/mzi.gcxzjgpo.jpg/600x600bb.jpg",
+    "trackSeconds": 195
+  },
+  "Spamalot": {
+    "song": "Always Look on the Bright Side of Life",
+    "query": "Spamalot Broadway Always Look on the Bright Side of Life cast recording",
+    "artist": "Michael McGrath, Todd Ellison, Tim Curry & Ensemble",
+    "album": "Spamalot (Original Broadway Cast)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7a/d8/6a/7ad86afb-2ee1-4394-e87e-c6b8da2b2f10/mzaf_1368474398734332600.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/always-look-on-the-bright-side-of-life/1440732357?i=1440732807&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/90/79/5b/90795b0f-0800-524a-d18b-41064c5a6352/00602498802533.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 270
+  },
+  "Matilda The Musical": {
+    "song": "When I Grow Up",
+    "query": "Matilda The Musical Broadway When I Grow Up cast recording",
+    "artist": "Original Broadway Cast Of Matilda The Musical",
+    "album": "Matilda the Musical (Deluxe Edition of Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview123/v4/6f/15/e1/6f15e129-b2b8-c153-c4c9-6bc705b11473/mzaf_6224077528074237916.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/when-i-grow-up/1664563514?i=1664565197&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/0d/76/ef/0d76efa5-85de-6dac-d655-8474b02eb692/859711314650.jpg/600x600bb.jpg",
+    "trackSeconds": 219
+  },
+  "Waitress": {
+    "song": "She Used to Be Mine",
+    "query": "Waitress Broadway She Used to Be Mine cast recording",
+    "artist": "Jessie Mueller",
+    "album": "Waitress (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/c3/4c/3c/c34c3cf7-e98d-d20a-18f3-cdc7ff18be26/mzaf_12210114512830771940.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/she-used-to-be-mine/1117418120?i=1117418451&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/16/50/93/16509371-267f-9923-a46c-5ac94d51f9f3/093624920106.jpg/600x600bb.jpg",
+    "trackSeconds": 261
+  },
+  "The Color Purple": {
+    "song": "I'm Here",
+    "query": "The Color Purple Broadway I'm Here cast recording",
+    "artist": "The Original Broadway Cast Of 'The Color Purple'",
+    "album": "The Color Purple (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/84/62/e0/8462e042-c9a3-a1fd-73a4-76dbd48983c1/mzaf_12569390139132614701.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/im-here/724658191?i=724659022&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/d9/e9/41/d9e94142-062a-8e74-8f9c-97cbf1e6fc47/00094634295451.jpg/600x600bb.jpg",
+    "trackSeconds": 266
+  },
+  "Dear Evan Hansen": {
+    "song": "Waving Through a Window",
+    "query": "Dear Evan Hansen Broadway Waving Through a Window cast recording",
+    "artist": "Ben Platt & Original Broadway Cast of Dear Evan Hansen",
+    "album": "Dear Evan Hansen (Original Broadway Cast Recording) [Deluxe Album]",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview112/v4/b7/68/cd/b768cdac-9e10-6b1f-61aa-2e5b002282c0/mzaf_802736820679576977.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/waving-through-a-window/1440675841?i=1440675977&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/8d/9f/79/8d9f79e1-d8fb-dd3e-2bca-f28c1b6c98a7/075679868756.jpg/600x600bb.jpg",
+    "trackSeconds": 236
+  },
+  "Billy Elliot: The Musical": {
+    "song": "Electricity",
+    "query": "Billy Elliot Broadway Electricity cast recording",
+    "artist": "Billy Elliot Original Cast",
+    "album": "Billy Elliot: The Musical (Original Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/11/a7/83/11a78323-8830-013e-8140-e7c3bf3aa38d/mzaf_11913990798458066559.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/electricity/1440745350?i=1440745898&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/af/f1/e3/aff1e37c-0b53-2aae-1fbb-7e4967460c15/00602498752166.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 354
+  },
+  "Once": {
+    "song": "Falling Slowly",
+    "query": "Once Broadway Falling Slowly cast recording",
+    "artist": "Steve Kazee, Cristin Milioti & Once Ensemble",
+    "album": "Once: A New Musical (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/6c/5c/6b/6c5c6bf7-a1b7-be57-ce49-6d5bdff7d249/mzaf_11683216515636600958.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/falling-slowly/506880915?i=506880919&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/0f/a1/0c/0fa10cca-a221-6f7f-0122-598f278d65bb/mzi.ibnceiic.jpg/600x600bb.jpg",
+    "trackSeconds": 266
+  },
+  "Newsies": {
+    "song": "Seize the Day",
+    "query": "Newsies Broadway Seize the Day cast recording",
+    "artist": "Ben Fankhauser, Jeremy Jordan & Newsies Original Broadway Cast",
+    "album": "Newsies (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/60/32/03/6032032b-ded5-d945-c31e-a86312c0dda0/mzaf_8326542671060272253.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/seize-the-day/1525473360?i=1525473550&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/94/5a/d7/945ad784-f0a1-d0fb-5452-da76d8b20e7a/20UMGIM63695.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 323
+  },
+  "Ragtime": {
+    "song": "Wheels of a Dream",
+    "query": "Ragtime Broadway Wheels of a Dream cast recording",
+    "artist": "Audra McDonald & Brian Stokes Mitchell",
+    "album": "Ragtime: The Musical (Original Broadway Cast Recording)l",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/46/e4/ec/46e4eca0-7948-a0c8-f660-d7476cac3424/mzaf_7972294581524157083.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/wheels-of-a-dream/274487578?i=274487714&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Features/84/3f/18/dj.dzulukrh.jpg/600x600bb.jpg",
+    "trackSeconds": 237
+  },
+  "In the Heights": {
+    "song": "96,000",
+    "query": "In the Heights Broadway 96000 cast recording",
+    "artist": "Anthony Ramos, Corey Hawkins, Gregory Diaz IV, Noah Catala, Daphne Rubin-Vega, Stephanie Beatriz, Dascha Polanco & Melissa Barrera",
+    "album": "In The Heights (Original Motion Picture Soundtrack)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f0/da/c5/f0dac527-36e2-975a-f544-31fadfde97b0/mzaf_11395061659600724911.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/96-000/1563820975?i=1563821078&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7d/9c/bf/7d9cbff1-11fc-6d04-c9ea-84e63f1e3299/075679823656.jpg/600x600bb.jpg",
+    "trackSeconds": 346
+  },
+  "Memphis": {
+    "song": "Steal Your Rock 'n' Roll",
+    "query": "Memphis Broadway Steal Your Rock and Roll cast recording",
+    "artist": "Killian Donnelly, Beverley Knight & Memphis - Original London Cast",
+    "album": "Memphis (Original London Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/c1/d5/82/c1d5821a-d7b6-abd1-59e0-545fb8c1577f/mzaf_11347465630159982800.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/steal-your-rock-n-roll/1497216133?i=1497216314&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/39/c5/0d/39c50d5c-b9e8-b010-3207-2d575850b282/5014636401624.jpg/600x600bb.jpg",
+    "trackSeconds": 238
+  },
+  "Sunset Boulevard": {
+    "song": "As If We Never Said Goodbye",
+    "query": "Sunset Boulevard Broadway As If We Never Said Goodbye cast recording",
+    "artist": "Andrew Lloyd Webber, Diahann Carroll, \"Sunset Boulevard\" 1995 Canadian Cast & Peter Kevoian",
+    "album": "Sunset Boulevard (Original Canadian Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/12/e6/5a/12e65a98-4fd5-f217-4ec3-c79d08179f05/mzaf_18167785218186373269.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/as-if-we-never-said-goodbye/1843483996?i=1843484889&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ae/b3/da/aeb3da69-ea9e-fe6e-3b30-4ec346feb9c1/602557862294.jpg/600x600bb.jpg",
+    "trackSeconds": 370
+  },
+  "South Pacific": {
+    "song": "Some Enchanted Evening",
+    "query": "South Pacific Broadway Some Enchanted Evening cast recording",
+    "artist": "Ezio Pinza",
+    "album": "South Pacific (Original 1949 Broadway Cast Recording) [Bonus Tracks Edition]",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/39/c8/3e/39c83e63-8e24-fbf9-b8f5-f1ec1c54ff20/mzaf_16415701550854117842.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/some-enchanted-evening/193001294?i=193002258&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a3/3e/5d/a33e5d7c-4957-acc8-d054-5e747aabb027/mzi.lkorhxlp.jpg/600x600bb.jpg",
+    "trackSeconds": 181
+  },
+  "Guys and Dolls": {
+    "song": "Luck Be a Lady",
+    "query": "Guys and Dolls Broadway Luck Be a Lady cast recording",
+    "artist": "Original Cast",
+    "album": "Guys & Dolls",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/2f/33/84/2f338498-9572-7957-41d8-eb3ea39674ef/mzaf_10263024390972767543.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/luck-be-a-lady/1444162484?i=1444163539&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/9a/1c/1b/9a1c1bce-9d62-200a-b45b-ea8f772f2423/00737463527729.rgb.jpg/600x600bb.jpg",
+    "trackSeconds": 182
+  },
+  "The King and I": {
+    "song": "Getting to Know You",
+    "query": "The King and I Broadway Getting to Know You cast recording",
+    "artist": "Barbara Cook & The King and I Ensemble (1964) (Studio)",
+    "album": "The King and I (1960 Studio Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/50/07/39/5007390e-3a42-8fad-2192-eefbf4dc1c0f/mzaf_12630304796024439994.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/getting-to-know-you/160757600?i=160757879&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Features/54/5d/5e/dj.hrtvphym.jpg/600x600bb.jpg",
+    "trackSeconds": 193
+  },
+  "Once on This Island": {
+    "song": "Forever Yours",
+    "query": "Once on This Island Broadway Forever Yours cast recording",
+    "artist": "Once on This Island Ensemble, LaChanze, Jerry Dixon & Eric Riley",
+    "album": "Once on This Island (Original Broadway Cast Recording)",
+    "applePreviewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/9d/bd/05/9dbd050c-ed46-64e9-542e-1a7e0c5202c3/mzaf_5281073039197843702.plus.aac.p.m4a",
+    "appleTrackUrl": "https://music.apple.com/us/album/forever-yours/306666128?i=306666175&uo=4",
+    "artworkUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music/a5/c1/7b/mzi.zdxrhfoo.jpg/600x600bb.jpg",
+    "trackSeconds": 276
+  }
 }

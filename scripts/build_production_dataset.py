@@ -25,6 +25,8 @@ def clean(value):
 def summarize_observations(observations: list[dict]) -> dict:
     capacities = [item["capacity_pct"] for item in observations if item["capacity_pct"] is not None]
     prices = [item["avg_ticket_price"] for item in observations if item["avg_ticket_price"] is not None]
+    gross_observations = [item for item in observations if item["gross"] is not None]
+    attendance_observations = [item for item in observations if item["attendance"] is not None]
     return {
         "first_week": observations[0]["week_ending"],
         "last_week": observations[-1]["week_ending"],
@@ -35,6 +37,10 @@ def summarize_observations(observations: list[dict]) -> dict:
         "mean_capacity_pct": round(sum(capacities) / len(capacities), 4) if capacities else None,
         "mean_avg_ticket_price": round(sum(prices) / len(prices), 2) if prices else None,
         "peak_capacity_pct": max(capacities) if capacities else None,
+        "peak_gross": max((item["gross"] for item in gross_observations), default=None),
+        "peak_gross_week": max(gross_observations, key=lambda item: item["gross"])["week_ending"] if gross_observations else None,
+        "peak_attendance": max((item["attendance"] for item in attendance_observations), default=None),
+        "peak_attendance_week": max(attendance_observations, key=lambda item: item["attendance"])["week_ending"] if attendance_observations else None,
     }
 
 
