@@ -36,8 +36,8 @@ test("server-renders the Broadway atlas", async () => {
   assert.doesNotMatch(html, developmentPreviewMeta);
   assert.match(html, /<title>The Room \| Broadway Theatre Archive<\/title>/i);
   assert.match(html, /The room changes names\. The seats remain\./);
-  assert.match(html, /Flip to move through the houses/);
-  assert.match(html, /Previous theatre/);
+  assert.match(html, /Open Broadway map/);
+  assert.match(html, /Broadway theatre archive/);
   assert.match(html, /view-window/);
   assert.match(html, /Lyceum Theatre/);
   assert.match(html, /Find the entrance, then enter the room\./);
@@ -90,7 +90,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(page, /<Room \/>/);
   assert.match(layout, /title:\s*"The Room \| Broadway Theatre Archive"/);
   assert.match(css, /\.theatre-picker/);
-  assert.match(css, /\.flip-picker/);
+  assert.match(css, /\.broadway-map-overlay/);
+  assert.match(css, /\.map-building-node/);
   assert.match(css, /\.view-panel/);
   assert.match(css, /overflow:\s*hidden/);
   assert.match(css, /\.history-section/);
@@ -101,6 +102,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(css, /\.week-ticks/);
   assert.match(room, /youtube-nocookie\.com\/embed/);
   assert.match(room, /seat lighting timeline/);
+  assert.match(room, /Choose a theatre/);
+  assert.match(room, /mapSlots/);
 
   await assert.rejects(access(new URL("app/_sites-preview", templateRoot)));
 });

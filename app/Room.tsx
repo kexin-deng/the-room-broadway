@@ -175,17 +175,72 @@ function imageCaption(image: ImageInfo, fallback: string) {
   return `${fallback}${licenseSuffix}`;
 }
 
+type MapSlot = {
+  row: number;
+  col: number;
+};
+
+const mapSlots: Record<string, MapSlot> = {
+  "studio-54": { row: 1, col: 6 },
+  "neil-simon": { row: 1, col: 2 },
+  broadway: { row: 1, col: 8 },
+  gershwin: { row: 2, col: 5 },
+  ambassador: { row: 2, col: 2 },
+  "eugene-oneill": { row: 2, col: 7 },
+  "james-earl-jones": { row: 3, col: 2 },
+  longacre: { row: 3, col: 4 },
+  "walter-kerr": { row: 3, col: 6 },
+  "circle-in-the-square": { row: 3, col: 8 },
+  "samuel-j-friedman": { row: 4, col: 2 },
+  "ethel-barrymore": { row: 4, col: 4 },
+  "lena-horne": { row: 4, col: 6 },
+  lyric: { row: 4, col: 8 },
+  "lunt-fontanne": { row: 5, col: 1 },
+  marquis: { row: 5, col: 3 },
+  "richard-rodgers": { row: 5, col: 5 },
+  palace: { row: 5, col: 8 },
+  "al-hirschfeld": { row: 6, col: 1 },
+  "bernard-b-jacobs": { row: 6, col: 2 },
+  booth: { row: 6, col: 3 },
+  broadhurst: { row: 6, col: 4 },
+  imperial: { row: 6, col: 5 },
+  "john-golden": { row: 6, col: 6 },
+  lyceum: { row: 6, col: 7 },
+  minskoff: { row: 6, col: 8 },
+  "music-box": { row: 7, col: 1 },
+  majestic: { row: 7, col: 2 },
+  shubert: { row: 7, col: 3 },
+  "st-james": { row: 7, col: 4 },
+  "gerald-schoenfeld": { row: 7, col: 5 },
+  "helen-hayes": { row: 7, col: 6 },
+  hudson: { row: 7, col: 7 },
+  belasco: { row: 7, col: 8 },
+  "todd-haimes": { row: 8, col: 1 },
+  "new-amsterdam": { row: 8, col: 2 },
+  "stephen-sondheim": { row: 8, col: 3 },
+  nederlander: { row: 8, col: 4 },
+  "vivian-beaumont": { row: 8, col: 5 },
+  "winter-garden": { row: 8, col: 7 },
+  "august-wilson": { row: 8, col: 8 },
+};
+
+const mapStreetLabels = ["W 54th ST", "W 51st ST", "W 48th ST", "W 47th ST", "W 46th ST", "W 45th ST", "W 44th ST", "W 42nd ST"];
+const mapAvenueLabels = ["8 AVE", "7 AVE", "BROADWAY", "6 AVE"];
+
+function compactTheatreName(name: string) {
+  return name.replace(/ Theatre$| Theater$/, "");
+}
+
 export default function Room() {
   const [selectedId, setSelectedId] = useState(initialBuilding.building_id);
   const [weekIndex, setWeekIndex] = useState(initialBuilding.initial_index ?? 0);
   const [playing, setPlaying] = useState(false);
   const [hoveredSeat, setHoveredSeat] = useState<Seat | null>(null);
   const [activeView, setActiveView] = useState<ViewName>("street");
+  const [mapOpen, setMapOpen] = useState(false);
 
   const building = atlas.buildings.find((candidate) => candidate.building_id === selectedId) ?? initialBuilding;
   const selectedPosition = Math.max(0, atlas.buildings.findIndex((candidate) => candidate.building_id === selectedId));
-  const previousBuilding = atlas.buildings[(selectedPosition - 1 + atlas.buildings.length) % atlas.buildings.length];
-  const nextBuilding = atlas.buildings[(selectedPosition + 1) % atlas.buildings.length];
   const week = building.weeks[Math.min(weekIndex, building.weeks.length - 1)] ?? building.weeks[0];
   const song = week.show ? soundtrack[week.show] : null;
   const streetAddress = `${building.address || building.current_name}, New York, NY`;
@@ -253,6 +308,12 @@ export default function Room() {
     setSelectedId(nextBuilding.building_id);
   }
 
+  function enterBuilding(nextBuilding: Building) {
+    selectBuilding(nextBuilding);
+    setActiveView("street");
+    setMapOpen(false);
+  }
+
   useEffect(() => {
     if (!playing) {
       return;
@@ -263,31 +324,105 @@ export default function Room() {
     return () => window.clearInterval(timer);
   }, [building.weeks.length, playing, selectedId]);
 
+  useEffect(() => {
+    if (!mapOpen) {
+      return;
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMapOpen(false);
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mapOpen]);
+
   return (
     <main className="atlas-shell">
       <header className="atlas-header">
         <div className="brand-block">
-          <p className="eyebrow">The Room / Broadway theatre archive</p>
+          <div className="brand-topline">
+            <button
+              type="button"
+              className="broadway-map-trigger"
+              onClick={() => setMapOpen(true)}
+              aria-expanded={mapOpen}
+              aria-controls="broadway-map"
+              title="Open Broadway map"
+            >
+              <span className="map-trigger-glyph" aria-hidden="true"><i /><i /><i /></span>
+              <span>Broadway</span>
+              <small>map</small>
+            </button>
+            <p className="eyebrow">The Room / Broadway theatre archive</p>
+          </div>
           <h1>The room changes names. The seats remain.</h1>
           <p className="intro-copy">
             Explore {atlas.metadata.building_count} current Broadway houses through their published seating geometry and a continuous weekly archive ending at the 2020 shutdown.
           </p>
         </div>
         <div className="theatre-picker">
-          <div className="flip-picker">
-            <button type="button" className="flip-arrow" onClick={() => selectBuilding(previousBuilding)} aria-label={`Previous theatre: ${previousBuilding.current_name}`} title="Previous theatre">‹</button>
-            <div className="flip-label">
-              <span>{String(selectedPosition + 1).padStart(2, "0")} / {atlas.buildings.length}</span>
-              <strong>{building.current_name}</strong>
-              <small>{building.address || "New York, NY"}</small>
-            </div>
-            <button type="button" className="flip-arrow" onClick={() => selectBuilding(nextBuilding)} aria-label={`Next theatre: ${nextBuilding.current_name}`} title="Next theatre">›</button>
+          <div className="current-house">
+            <span>{String(selectedPosition + 1).padStart(2, "0")} / {atlas.buildings.length} houses</span>
+            <strong>{building.current_name}</strong>
+            <small>{building.address || "New York, NY"}</small>
           </div>
           <span className="picker-meta">
-            Flip to move through the houses
+            Open Broadway map to move through the houses
           </span>
         </div>
       </header>
+
+      {mapOpen ? (
+        <section className="broadway-map-overlay" id="broadway-map" role="dialog" aria-modal="true" aria-labelledby="broadway-map-title">
+          <div className="broadway-map-panel">
+            <div className="map-panel-heading">
+              <div>
+                <p className="eyebrow">The Broadway district</p>
+                <h2 id="broadway-map-title">Choose a theatre</h2>
+              </div>
+              <button type="button" className="map-close" onClick={() => setMapOpen(false)} aria-label="Close Broadway map" title="Close Broadway map">×</button>
+            </div>
+            <div className="map-legend" aria-label="Broadway map legend">
+              <span><i className="legend-dot ready" /> geometry verified</span>
+              <span><i className="legend-dot review" /> needs review</span>
+              <span><i className="legend-dot excluded" /> exception</span>
+            </div>
+            <div className="broadway-map-canvas" aria-label="Clickable map of the 41 Broadway theatres">
+              <div className="map-street-labels" aria-hidden="true">
+                {mapStreetLabels.map((label) => <span key={label}>{label}</span>)}
+              </div>
+              <div className="map-avenue-labels" aria-hidden="true">
+                {mapAvenueLabels.map((label) => <span key={label}>{label}</span>)}
+              </div>
+              {atlas.buildings.map((candidate) => {
+                const slot = mapSlots[candidate.building_id];
+                if (!slot) {
+                  return null;
+                }
+                return (
+                  <button
+                    key={candidate.building_id}
+                    type="button"
+                    className={`map-building-node ${candidate.status}${candidate.building_id === selectedId ? " is-selected" : ""}`}
+                    style={{ gridColumn: slot.col, gridRow: slot.row }}
+                    onClick={() => enterBuilding(candidate)}
+                    aria-label={`Enter ${candidate.current_name}`}
+                    title={`${candidate.current_name} - ${candidate.address || "Broadway"}`}
+                  >
+                    <i aria-hidden="true" />
+                    <span>{compactTheatreName(candidate.current_name)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="map-panel-footer">
+              <span>41 Broadway houses</span>
+              <span>Click a building to enter its room</span>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <nav className="journey-nav" aria-label="Room journey">
         {([ ["street", "Street"], ["room", "Room"], ["show", "Show + sound"], ["history", "History"] ] as [ViewName, string][]).map(([view, label], index) => (
