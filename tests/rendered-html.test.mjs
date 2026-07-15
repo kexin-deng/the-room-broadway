@@ -50,7 +50,7 @@ test("server-renders the Broadway atlas", async () => {
 });
 
 test("keeps all current Broadway rooms and sources wired", async () => {
-  const [css, page, layout, room, soundtrackData, atlasData, productionData, weeklyOverridesData, manifest] = await Promise.all([
+  const [css, page, layout, room, soundtrackData, atlasData, productionData, weeklyOverridesData, ibdbTheatreMedia, manifest] = await Promise.all([
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
@@ -59,6 +59,7 @@ test("keeps all current Broadway rooms and sources wired", async () => {
     readFile(new URL("../app/data/broadway-atlas.json", import.meta.url), "utf8"),
     readFile(new URL("../app/data/broadway-productions.json", import.meta.url), "utf8"),
     readFile(new URL("../app/data/broadway-weekly-overrides.json", import.meta.url), "utf8"),
+    readFile(new URL("../app/data/ibdb-theatre-media.ts", import.meta.url), "utf8"),
     readFile(new URL("../data/seating_manifest.json", import.meta.url), "utf8"),
   ]);
 
@@ -73,6 +74,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
 
   assert.equal(atlas.metadata.building_count, 41);
   assert.equal(atlas.buildings.length, 41);
+  assert.equal((ibdbTheatreMedia.match(/venueId: \d+/g) ?? []).length, 41);
+  assert.ok(atlas.buildings.every((building) => ibdbTheatreMedia.includes(`\"${building.building_id}\"`) || ibdbTheatreMedia.includes(`${building.building_id}:`)));
   assert.equal(seatingManifest.length, 41);
   assert.equal(productions.metadata.theatre_count, 41);
   assert.ok(productions.metadata.production_count >= 1200);
@@ -125,6 +128,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(room, /playStats/);
   assert.match(room, /ProductionDetail/);
   assert.match(room, /broadway-productions/);
+  assert.match(room, /ibdb-theatre-media/);
+  assert.match(room, /Image source: IBDB theatre archive/);
 
   await assert.rejects(access(new URL("app/_sites-preview", templateRoot)));
 });

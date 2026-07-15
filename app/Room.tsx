@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useState } from "react";
 import rawAtlas from "./data/broadway-atlas.json";
+import { ibdbTheatreImageUrl, ibdbTheatreMedia } from "./data/ibdb-theatre-media";
 import rawProductions from "./data/broadway-productions.json";
 import rawWeeklyOverrides from "./data/broadway-weekly-overrides.json";
 import showSongs from "./data/show-songs.json";
@@ -350,6 +351,7 @@ function ProductionDetail({
   onViewArchive: () => void;
 }) {
   const song = production.soundtrack;
+  const theatreMedia = ibdbTheatreMedia[production.theatre_id];
   const embedUrl = song?.videoId
     ? `https://www.youtube-nocookie.com/embed/${song.videoId}?rel=0&modestbranding=1&playsinline=1`
     : null;
@@ -360,10 +362,21 @@ function ProductionDetail({
         <p className="eyebrow">Selected production / {production.kind}</p>
         <button type="button" className="production-detail-close" onClick={onClose} aria-label="Close production detail" title="Close production detail">×</button>
       </div>
-      <div className="production-art" style={{ "--production-color": color } as CSSProperties} aria-hidden="true">
-        <strong>{production.title.slice(0, 1)}</strong>
-        <span>Broadway archive</span>
-      </div>
+      {theatreMedia ? (
+        <a className="production-art production-art-photo" href={theatreMedia.theatreUrl} target="_blank" rel="noreferrer" title={`Open ${theatreMedia.theatreName} in IBDB`}>
+          <img
+            src={ibdbTheatreImageUrl(theatreMedia)}
+            alt={`${theatreMedia.theatreName} from the IBDB theatre archive`}
+            onError={(event) => event.currentTarget.closest(".production-art")?.classList.add("is-fallback")}
+          />
+          <span>Image source: IBDB theatre archive <i aria-hidden="true">↗</i></span>
+        </a>
+      ) : (
+        <div className="production-art" style={{ "--production-color": color } as CSSProperties} aria-hidden="true">
+          <strong>{production.title.slice(0, 1)}</strong>
+          <span>Broadway archive</span>
+        </div>
+      )}
       <div className="production-detail-title">
         <h3>{production.title}</h3>
         <p>{production.theatre_name} / {formatDate(production.stats.first_week)} - {formatDate(production.stats.last_week)}</p>
@@ -407,7 +420,7 @@ function ProductionDetail({
       ) : null}
       <div className="production-detail-actions">
         <button type="button" className="primary-link" onClick={onViewArchive}>View production in archive <span aria-hidden="true">↗</span></button>
-        <a className="secondary-link" href={production.sources.production_metadata} target="_blank" rel="noreferrer">Open IBDB source <span aria-hidden="true">↗</span></a>
+        <a className="secondary-link" href={theatreMedia?.theatreUrl ?? production.sources.production_metadata} target="_blank" rel="noreferrer">Open IBDB theatre source <span aria-hidden="true">↗</span></a>
       </div>
     </aside>
   );

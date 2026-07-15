@@ -871,6 +871,62 @@ h3 {
     var(--production-color);
 }
 
+.production-art-photo {
+  position: relative;
+  min-height: 218px;
+  padding: 0;
+  overflow: hidden;
+  background: #0d0c0b;
+  text-decoration: none;
+}
+
+.production-art-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.76) contrast(1.04) brightness(0.77);
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+.production-art-photo::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, transparent 38%, rgba(8, 7, 6, 0.82));
+}
+
+.production-art-photo:hover img {
+  transform: scale(1.025);
+  filter: saturate(0.93) contrast(1.03) brightness(0.88);
+}
+
+.production-art-photo span {
+  position: relative;
+  z-index: 1;
+  padding: 14px 16px;
+  color: rgba(246, 239, 226, 0.88);
+  font-size: 0.6rem;
+  letter-spacing: 0.065em;
+}
+
+.production-art-photo.is-fallback {
+  align-content: end;
+  padding: 18px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--brass) 42%, #15120f 58%), #0b0a09 78%),
+    #15120f;
+}
+
+.production-art-photo.is-fallback img {
+  display: none;
+}
+
+.production-art-photo.is-fallback::after {
+  display: none;
+}
+
 .production-art strong {
   color: rgba(246, 239, 226, 0.9);
   font-family: Georgia, "Times New Roman", serif;
