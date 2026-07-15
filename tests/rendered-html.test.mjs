@@ -38,6 +38,10 @@ test("server-renders the Broadway atlas", async () => {
   assert.match(html, /The room changes names\. The seats remain\./);
   assert.match(html, /Selected room/);
   assert.match(html, /Lyceum Theatre/);
+  assert.match(html, /Find the entrance, then enter the room\./);
+  assert.match(html, /Open Google Street View/);
+  assert.match(html, /1940s\.NYC/);
+  assert.match(html, /What was on that week\?/);
   assert.match(html, /Building history/);
   assert.match(html, /week-scrubber/);
   assert.match(html, /Circle in the Square Theatre/);
@@ -45,14 +49,16 @@ test("server-renders the Broadway atlas", async () => {
 });
 
 test("keeps all current Broadway rooms and sources wired", async () => {
-  const [css, page, layout, atlasData, manifest] = await Promise.all([
+  const [css, page, layout, soundtrackData, atlasData, manifest] = await Promise.all([
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/data/show-songs.json", import.meta.url), "utf8"),
     readFile(new URL("../app/data/broadway-atlas.json", import.meta.url), "utf8"),
     readFile(new URL("../data/seating_manifest.json", import.meta.url), "utf8"),
   ]);
 
+  const soundtrack = JSON.parse(soundtrackData);
   const atlas = JSON.parse(atlasData);
   const seatingManifest = JSON.parse(manifest);
   const lyceum = atlas.buildings.find((building) => building.building_id === "lyceum");
@@ -62,6 +68,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.equal(atlas.metadata.building_count, 41);
   assert.equal(atlas.buildings.length, 41);
   assert.equal(seatingManifest.length, 41);
+  assert.equal(soundtrack.Wicked.song, "Defying Gravity");
+  assert.equal(soundtrack["The Phantom of the Opera"].song, "The Music of the Night");
   assert.ok(atlas.metadata.ready_count >= 15);
   assert.equal(lyceum.current_name, "Lyceum Theatre");
   assert.ok(lyceum.weeks.length >= 1800);
@@ -79,6 +87,8 @@ test("keeps all current Broadway rooms and sources wired", async () => {
   assert.match(layout, /title:\s*"The Room \| Broadway Theatre Archive"/);
   assert.match(css, /\.theatre-picker/);
   assert.match(css, /\.history-section/);
+  assert.match(css, /\.street-layout/);
+  assert.match(css, /\.show-layout/);
   assert.match(css, /\.seat-map/);
   assert.match(css, /\.week-ticks/);
 

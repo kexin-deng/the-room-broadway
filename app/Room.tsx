@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useState } from "react";
 import rawAtlas from "./data/broadway-atlas.json";
+import showSongs from "./data/show-songs.json";
 
 type Seat = {
   section: string;
@@ -91,7 +92,13 @@ type AtlasPayload = {
   buildings: Building[];
 };
 
+type ShowSong = {
+  song: string;
+  query: string;
+};
+
 const atlas = rawAtlas as AtlasPayload;
+const soundtrack = showSongs as Record<string, ShowSong>;
 const initialBuilding = atlas.buildings.find((building) => building.building_id === "lyceum") ?? atlas.buildings[0];
 
 const currency = new Intl.NumberFormat("en-US", {
@@ -173,6 +180,13 @@ export default function Room() {
 
   const building = atlas.buildings.find((candidate) => candidate.building_id === selectedId) ?? initialBuilding;
   const week = building.weeks[Math.min(weekIndex, building.weeks.length - 1)] ?? building.weeks[0];
+  const song = week.show ? soundtrack[week.show] : null;
+  const streetAddress = `${building.address || building.current_name}, New York, NY`;
+  const streetViewUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(streetAddress)}`;
+  const archivesUrl = `https://www.google.com/search/?q=${encodeURIComponent(`${building.current_name} ${building.address || "New York"} NYC tax photo`)}`;
+  const musicUrl = week.show
+    ? `https://music.youtube.com/search?q=${encodeURIComponent(song?.query ?? `${week.show} Broadway original cast recording`)}`
+    : null;
   const isDark = week.capacity_pct == null;
   const renderedCapacity = week.capacity_pct == null ? 0 : Math.min(1, week.capacity_pct);
   const litSeats = Math.round(renderedCapacity * building.seats.length);
@@ -270,6 +284,52 @@ export default function Room() {
         </div>
       </header>
 
+      <nav className="journey-nav" aria-label="Room journey">
+        <a className="journey-step is-current" href="#street-view"><span>01</span> Street</a>
+        <a className="journey-step" href="#room"><span>02</span> Room</a>
+        <a className="journey-step" href="#show"><span>03</span> Show + sound</a>
+        <a className="journey-step" href="#history"><span>04</span> History</a>
+      </nav>
+
+      <section className="street-section" id="street-view" aria-labelledby="street-title">
+        <div className="street-heading">
+          <div>
+            <p className="eyebrow">Start outside</p>
+            <h2 id="street-title">Find the entrance, then enter the room.</h2>
+          </div>
+          <p className="street-summary">
+            Each theatre now starts as a building in Midtown. Open its live street view, check the archival street photos, then step down into the seat geometry below.
+          </p>
+        </div>
+        <div className="street-layout">
+          <div className="street-visual">
+            {building.history_images?.current ? (
+              <img src={building.history_images.current.url} alt={`${building.current_name} exterior`} />
+            ) : (
+              <div className="street-placeholder">
+                <span>EXTERIOR VIEW</span>
+                <strong>{building.current_name}</strong>
+              </div>
+            )}
+            <span className="street-visual-label">Current exterior reference</span>
+          </div>
+          <div className="street-copy">
+            <p className="street-address">{streetAddress}</p>
+            <p className="street-note">The live panorama opens in Google Maps so the room itself stays focused on the archive. Street View coverage is uneven across years; this is the present-day doorway.</p>
+            <div className="street-actions">
+              <a className="primary-link" href={streetViewUrl} target="_blank" rel="noreferrer">Open Google Street View <span aria-hidden="true">↗</span></a>
+              <a className="secondary-link" href="#room">Enter seat map <span aria-hidden="true">↓</span></a>
+            </div>
+            <div className="archive-links">
+              <span className="archive-label">Historical street sources</span>
+              <a href="https://1940s.nyc/" target="_blank" rel="noreferrer">1940s.NYC <span aria-hidden="true">↗</span></a>
+              <a href="https://80s.nyc/" target="_blank" rel="noreferrer">80s.NYC <span aria-hidden="true">↗</span></a>
+              <a href={archivesUrl} target="_blank" rel="noreferrer">Search archive by address <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="room-heading" aria-labelledby="room-title">
         <div>
           <p className="eyebrow">Selected building</p>
@@ -287,7 +347,7 @@ export default function Room() {
         </div>
       </section>
 
-      <section className="room-stage" aria-label={`${building.current_name} seat map`}>
+      <section className="room-stage" id="room" aria-label={`${building.current_name} seat map`}>
         {hasGeometry ? (
           <svg
             className={isDark ? "seat-map is-dark" : "seat-map"}
@@ -377,7 +437,38 @@ export default function Room() {
         </div>
       </section>
 
-      <section className="history-section" aria-labelledby="history-title">
+      <section className="show-section" id="show" aria-labelledby="show-title">
+        <div className="show-heading">
+          <div>
+            <p className="eyebrow">The room was hosting</p>
+            <h2 id="show-title">What was on that week?</h2>
+          </div>
+          <p className="show-summary">Scrub the timeline above and this card follows the weekly gross record for the selected theatre.</p>
+        </div>
+        <div className="show-layout">
+          <div className="show-card">
+            <span className="show-date">{formatDate(week.week_ending)}</span>
+            <h3>{week.show ?? "Dark week"}</h3>
+            <p>{week.theatre_name ? `Recorded under the name ${week.theatre_name}.` : "No production was recorded for this theatre in this week."}</p>
+            {week.show && musicUrl ? (
+              <a className="listen-link" href={musicUrl} target="_blank" rel="noreferrer">
+                <span aria-hidden="true">▶</span>
+                {song ? `Open “${song.song}”` : "Open show music"}
+              </a>
+            ) : null}
+          </div>
+          <div className="show-facts">
+            <div><span>Gross</span><strong>{week.gross == null ? "dark" : currency.format(week.gross)}</strong></div>
+            <div><span>Attendance</span><strong>{week.attendance == null ? "dark" : number.format(week.attendance)}</strong></div>
+            <div><span>Performances</span><strong>{week.performances == null ? "dark" : number.format(week.performances)}</strong></div>
+            <p className="show-footnote">
+              {song ? `The one-click track is a representative song from ${week.show}, not a recording of this particular week.` : "This record is a play, a dark week, or a production without a curated soundtrack link."}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="history-section" id="history" aria-labelledby="history-title">
         <div className="history-heading">
           <div>
             <p className="eyebrow">A room with a past</p>
